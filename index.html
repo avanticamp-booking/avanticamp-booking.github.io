@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Safety: the page may only run its own code and load nothing from other websites -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Book at Avanti Camp Site</title>
 <meta name="description" content="Send Avanti Camp Site a booking request on WhatsApp: pick your stay, dates and people.">
 <style>
