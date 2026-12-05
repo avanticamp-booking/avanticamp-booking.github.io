@@ -54,6 +54,13 @@ h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); }
 .field { margin-bottom: 16px; }
 .field label, .field .label { display: block; font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 15px; }
 .field .note { font-weight: 400; color: var(--muted); font-size: 13px; }
+.kinds { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds legend { display: block; width: 100%; padding: 0; font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 15px; }
+.kind { flex: 1 1 140px; position: relative; cursor: pointer; }
+.kind input { position: absolute; opacity: 0; pointer-events: none; }
+.kind span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 8px 10px; border: 2px solid var(--border); border-radius: 10px; font-weight: 700; color: var(--navy); background: #fff; }
+.kind input:checked + span { border-color: var(--blue); background: #ebf8ff; color: var(--blue); }
+.kind input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
 input[type=date], input[type=text], textarea { width: 100%; font: inherit; font-size: 17px; padding: 12px 12px; border: 2px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); min-height: 50px; }
 textarea { min-height: 84px; resize: vertical; }
 input:focus, textarea:focus { outline: none; border-color: var(--blue); }
@@ -158,6 +165,11 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 1
         <section class="step" data-step="4" aria-labelledby="h4s" hidden>
             <h2 id="h4s">Your details</h2>
             <p class="hint">Your request comes from your own WhatsApp or email, so we can reply to you there.</p>
+            <fieldset class="field kinds">
+                <legend class="label">What would you like?</legend>
+                <label class="kind"><input type="radio" name="kind" value="book" checked><span>Book these dates</span></label>
+                <label class="kind"><input type="radio" name="kind" value="quote"><span>Just a price quote</span></label>
+            </fieldset>
             <div class="field"><label for="guestName">Your name and surname</label><input type="text" id="guestName" autocomplete="name" maxlength="80" placeholder="e.g. Johan Pretorius"></div>
             <div class="field"><label for="notes">Any questions or special requests? <span class="note">(optional)</span></label>
                 <textarea id="notes" maxlength="400" placeholder="e.g. arriving late, or anything you'd like to ask us"></textarea></div>
@@ -172,7 +184,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 1
             <dl class="summary" id="summary"></dl>
             <a class="btn send" id="sendBtn" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
             <a class="btn mail" id="mailBtn" href="#" hidden>Prefer email? Send by email</a>
-            <p class="after">We'll check if there's space and reply with the price and how to confirm.</p>
+            <p class="after" id="afterText">We'll check if there's space and reply with the price and how to confirm.</p>
             <div style="text-align:center;"><button class="linkish" type="button" id="copyBtn">WhatsApp didn't open? Copy the message instead</button></div>
             <p class="copied" id="copied" aria-live="polite"></p>
             <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn back" type="button" id="startOver" style="flex:1;">Start a new request</button></div>
@@ -205,7 +217,8 @@ const MAX_NIGHTS = 120;
 // ================================================================
 
 const $ = id => document.getElementById(id);
-const state = { step: 1, stay: null, arrive: "", leave: "", visit: "", people: 2, kids: 0, cars: 1, units: 1, name: "", notes: "" };
+const FRESH = { stay: null, arrive: "", leave: "", visit: "", people: 2, kids: 0, cars: 1, units: 1, name: "", notes: "", kind: "book" };
+const state = { step: 1, ...FRESH };
 
 // ---------- WhatsApp number ----------
 // "082 123 4567" -> "27821234567"; "+27 82..." -> "2782..."; anything else: digits only
@@ -334,6 +347,7 @@ $("nameNext").addEventListener("click", () => {
     if (n.length < 2) { $("nameError").textContent = "Please type your name so we know who the booking is for."; $("guestName").focus(); return; }
     state.name = n;
     state.notes = $("notes").value.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    state.kind = document.querySelector('input[name=kind]:checked')?.value === "quote" ? "quote" : "book";
     $("nameError").textContent = ""; go(5);
 });
 $("guestName").addEventListener("input", () => $("nameError").textContent = "");
@@ -343,13 +357,22 @@ function peopleLine() { return `${state.people}${state.kids ? ` + ${plural(state
 function stayLine() { const s = stay(); return s.unitWord && state.units > 1 ? `${s.name} x ${state.units}` : s.name; }
 
 // Plain text on purpose: icons inside a WhatsApp link can arrive garbled, so the message has none. *word* = bold in WhatsApp.
+// "Booking request", "Quote request", "Day visit request" or "Day visit quote request"
+function requestTitle() {
+    const q = state.kind === "quote";
+    return stay().dayVisit ? (q ? "Day visit quote request" : "Day visit request") : (q ? "Quote request" : "Booking request");
+}
+function closingLine() {
+    if (state.kind === "quote") return "Please send me a price quote. Thank you!";
+    return stay().dayVisit ? "Please let me know if that day is fine. Thank you!" : "Please let me know if you have space. Thank you!";
+}
 function buildMessage() {
     const s = stay(), L = [];
     if (s.dayVisit) {
-        L.push("*Day visit request - Avanti Camp Site*", "");
+        L.push(`*${requestTitle()} - Avanti Camp Site*`, "");
         L.push(`*Date:* ${nice(state.visit)}`);
     } else {
-        L.push("*Booking request - Avanti Camp Site*", "");
+        L.push(`*${requestTitle()} - Avanti Camp Site*`, "");
         L.push(`*Stay:* ${stayLine()}`);
         L.push(`*Arrive:* ${nice(state.arrive)}`);
         L.push(`*Leave:* ${nice(state.leave)} (${plural(nightsBetween(state.arrive, state.leave), "night", "nights")})`);
@@ -358,12 +381,15 @@ function buildMessage() {
     L.push(`*Vehicles:* ${state.cars}`);
     L.push(`*Name:* ${state.name}`);
     if (state.notes) L.push(`*Questions/requests:* ${state.notes}`);
-    L.push("", s.dayVisit ? "Please let me know if that day is fine. Thank you!" : "Please let me know if you have space. Thank you!");
+    L.push("", closingLine());
     return L.join("\n");
 }
 
 function renderSummary() {
-    const s = stay(), rows = [["Stay", stayLine()]];
+    const s = stay(), rows = [["Request", state.kind === "quote" ? "Price quote" : "Booking"], ["Stay", stayLine()]];
+    $("afterText").textContent = state.kind === "quote"
+        ? (s.dayVisit ? "We'll reply with the price for your visit." : "We'll reply with the price for your dates.")
+        : "We'll check if there's space and reply with the price and how to confirm.";
     if (s.dayVisit) rows.push(["Date", nice(state.visit)]);
     else {
         rows.push(["Arrive", nice(state.arrive)]);
@@ -385,10 +411,10 @@ function renderSummary() {
 
 // ---------- Email ----------
 function campEmail() { const e = String(SETTINGS.email || "").trim(); return /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e) ? e : ""; }
-// Every subject starts with "Booking request" / "Day visit request", so a Gmail filter can label them all
+// Every subject has the word "request" in it (Booking / Quote / Day visit ...), so a Gmail filter can label them all
 function emailSubject() {
     const s = stay();
-    return s.dayVisit ? `Day visit request - ${nice(state.visit)} - ${state.name}` : `Booking request - ${stayLine()} - ${nice(state.arrive)} - ${state.name}`;
+    return s.dayVisit ? `${requestTitle()} - ${nice(state.visit)} - ${state.name}` : `${requestTitle()} - ${stayLine()} - ${nice(state.arrive)} - ${state.name}`;
 }
 
 $("copyBtn").addEventListener("click", async () => {
@@ -404,8 +430,9 @@ $("copyBtn").addEventListener("click", async () => {
 });
 
 $("startOver").addEventListener("click", () => {
-    Object.assign(state, { stay: null, arrive: "", leave: "", visit: "", people: 2, kids: 0, cars: 1, units: 1, name: "", notes: "" });
+    Object.assign(state, FRESH);
     ["arrive", "leave", "visitDate", "guestName", "notes"].forEach(id => $(id).value = "");
+    document.querySelector('input[name=kind][value=book]').checked = true;
     document.querySelectorAll('input[name=stay]').forEach(i => i.checked = false);
     markChosen();
     go(1);
