@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book at Avanti Camp Site</title>
+<meta name="description" content="Send Avanti Camp Site a booking request on WhatsApp: pick your stay, dates and people.">
+<style>
+:root {
+    --bg: #f0f4f8; --card: #ffffff; --text: #2d3748; --muted: #718096; --border: #e2e8f0;
+    --navy: #1a365d; --blue: #2b6cb0; --green: #25d366; --green-dark: #128c4b; --warn-bg: #fffaf0; --warn: #c05621;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; }
+
+header { text-align: center; margin-bottom: 18px; }
+h1 { margin: 0; font-size: 28px; color: var(--navy); letter-spacing: -0.5px; }
+h1 span { color: var(--blue); font-weight: 800; }
+.sub { color: var(--muted); margin-top: 4px; font-size: 15px; }
+
+.setup { background: var(--warn-bg); border: 2px solid #f6ad55; color: #7b341e; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+.setup b { color: #7b341e; }
+
+.progress { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.progress li { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+.progress li::before { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--border); margin-bottom: 5px; }
+.progress li.done::before, .progress li.now::before { background: var(--blue); }
+.progress li.now { color: var(--navy); font-weight: 700; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); }
+.hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+/* Step 1: stay types */
+.types { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.type { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 14px; border: 2px solid var(--border); border-left: 7px solid var(--accent); border-radius: 12px; cursor: pointer; background: #fff; transition: border-color 0.12s, background 0.12s; min-height: 64px; }
+.type:hover { background: #f7fafc; }
+.type input { position: absolute; opacity: 0; pointer-events: none; }
+.type .icon { font-size: 30px; line-height: 1; width: 36px; text-align: center; flex: none; }
+.type .name { font-weight: 700; font-size: 17px; color: var(--navy); }
+.type .price { font-size: 14px; color: var(--muted); }
+.type .tick { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); flex: none; }
+.type.on { border-color: var(--accent); background: #f7fafc; }
+.type.on .tick { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 4px #fff; }
+.type:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+/* Fields */
+.field { margin-bottom: 16px; }
+.field label, .field .label { display: block; font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 15px; }
+.field .note { font-weight: 400; color: var(--muted); font-size: 13px; }
+input[type=date], input[type=text], textarea { width: 100%; font: inherit; font-size: 17px; padding: 12px 12px; border: 2px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); min-height: 50px; }
+textarea { min-height: 84px; resize: vertical; }
+input:focus, textarea:focus { outline: none; border-color: var(--blue); }
+.nights { background: #ebf8ff; color: var(--navy); border-radius: 10px; padding: 10px 12px; font-weight: 700; text-align: center; }
+.error { color: #c53030; font-size: 14px; font-weight: 600; margin: 8px 0 0; min-height: 1em; }
+
+/* Steppers */
+.stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.stepper-row:last-of-type { border-bottom: 0; }
+.stepper-row .label { margin: 0; }
+.stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+.stepper button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; color: var(--blue); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; font-family: inherit; }
+.stepper button:disabled { border-color: var(--border); color: #cbd5e0; cursor: default; }
+.stepper output { min-width: 34px; text-align: center; font-size: 20px; font-weight: 700; color: var(--navy); }
+
+/* Buttons */
+.nav { display: flex; gap: 10px; margin-top: 20px; }
+.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; border: 0; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; text-decoration: none; padding: 0 16px; }
+.btn.next { background: var(--blue); color: #fff; }
+.btn.back { flex: 0 0 auto; background: #edf2f7; color: var(--navy); }
+.btn.send { display: flex; width: 100%; background: var(--green); color: #fff; font-size: 18px; }
+h2[tabindex]:focus { outline: none; }
+.btn.send:hover { background: #1ebd56; }
+.btn.send[aria-disabled=true] { background: #a0aec0; pointer-events: none; }
+.btn.mail { display: flex; width: 100%; margin-top: 10px; background: #fff; color: var(--blue); border: 2px solid var(--blue); font-size: 16px; }
+.btn.mail[hidden] { display: none; }
+.btn.mail:hover { background: #ebf8ff; }
+.btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.linkish { background: none; border: 0; color: var(--blue); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 8px 0; }
+
+/* Review */
+.summary { margin: 0 0 14px; padding: 0; }
+.summary div { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.summary div:last-child { border-bottom: 0; }
+.summary dt { flex: 0 0 92px; color: var(--muted); font-size: 14px; padding-top: 1px; }
+.summary dd { margin: 0; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.edit { font-size: 14px; }
+.after { font-size: 14px; color: var(--muted); text-align: center; margin: 12px 0 0; }
+.copied { color: var(--green-dark); font-weight: 700; text-align: center; min-height: 1.2em; font-size: 14px; }
+
+.step[hidden] { display: none; }
+footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+@media (max-width: 380px) {
+    .wrap { padding: 16px 12px 32px; }
+    .card { padding: 16px 14px; }
+    .summary dt { flex-basis: 78px; }
+    .stepper button { width: 42px; height: 42px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1><span>Avanti</span> Camp Site</h1>
+        <div class="sub">Vaal Marina · Send us a booking request</div>
+    </header>
+
+    <div class="setup" id="setupNote" hidden>
+        <b>Setup needed:</b> the camp's WhatsApp number is not filled in yet, so requests can't be sent.
+        Fill in <b>whatsappNumber</b> at the top of the script in this file.
+    </div>
+
+    <ol class="progress" id="progress" aria-label="Steps">
+        <li>Stay</li><li>Dates</li><li>People</li><li>Name</li><li>Send</li>
+    </ol>
+
+    <main class="card">
+        <!-- Step 1: what to book -->
+        <section class="step" data-step="1" aria-labelledby="h1s">
+            <h2 id="h1s">What would you like to book?</h2>
+            <p class="hint">Tap one to choose.</p>
+            <fieldset class="types" id="types"><legend class="sr" style="position:absolute;left:-9999px;">Type of stay</legend></fieldset>
+            <p class="small" id="priceNote">Prices are the lowest Low season rate. We'll send you the exact price for your dates.</p>
+        </section>
+
+        <!-- Step 2: dates -->
+        <section class="step" data-step="2" aria-labelledby="h2s" hidden>
+            <h2 id="h2s">When are you coming?</h2>
+            <p class="hint" id="datesHint">Choose your arrival and departure dates.</p>
+            <div id="stayDates">
+                <div class="field"><label for="arrive">Arrival</label><input type="date" id="arrive"></div>
+                <div class="field"><label for="leave">Departure</label><input type="date" id="leave"></div>
+                <div class="nights" id="nights" hidden></div>
+            </div>
+            <div id="dayDate" hidden>
+                <div class="field"><label for="visitDate">Date of your visit</label><input type="date" id="visitDate"></div>
+            </div>
+            <p class="error" id="dateError" role="alert"></p>
+            <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn next" type="button" id="datesNext">Next</button></div>
+        </section>
+
+        <!-- Step 3: people -->
+        <section class="step" data-step="3" aria-labelledby="h3s" hidden>
+            <h2 id="h3s">Who's coming?</h2>
+            <p class="hint">Kids under 6 stay free.</p>
+            <div id="steppers"></div>
+            <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn next" type="button" data-next>Next</button></div>
+        </section>
+
+        <!-- Step 4: name -->
+        <section class="step" data-step="4" aria-labelledby="h4s" hidden>
+            <h2 id="h4s">Your details</h2>
+            <p class="hint">Your request comes from your own WhatsApp or email, so we can reply to you there.</p>
+            <div class="field"><label for="guestName">Your name and surname</label><input type="text" id="guestName" autocomplete="name" maxlength="80" placeholder="e.g. Johan Pretorius"></div>
+            <div class="field"><label for="notes">Anything else? <span class="note">(optional)</span></label>
+                <textarea id="notes" maxlength="400" placeholder="e.g. pensioners in the group, arriving late, a stand close to the water"></textarea></div>
+            <p class="error" id="nameError" role="alert"></p>
+            <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn next" type="button" id="nameNext">Next</button></div>
+        </section>
+
+        <!-- Step 5: review and send -->
+        <section class="step" data-step="5" aria-labelledby="h5s" hidden>
+            <h2 id="h5s">Check and send</h2>
+            <p class="hint">This opens WhatsApp with your request ready. Just press send.</p>
+            <dl class="summary" id="summary"></dl>
+            <a class="btn send" id="sendBtn" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <a class="btn mail" id="mailBtn" href="#" hidden>Prefer email? Send by email</a>
+            <p class="after">We'll check if there's space and reply with the price and how to confirm.</p>
+            <div style="text-align:center;"><button class="linkish" type="button" id="copyBtn">WhatsApp didn't open? Copy the message instead</button></div>
+            <p class="copied" id="copied" aria-live="polite"></p>
+            <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn back" type="button" id="startOver" style="flex:1;">Start a new request</button></div>
+        </section>
+    </main>
+
+    <footer>Avanti Camp Site · Vaal Marina</footer>
+</div>
+
+<script>
+// ==================== SETTINGS: change these ====================
+const SETTINGS = {
+    // The camp's WhatsApp number. Write it like you dial it (e.g. "082 123 4567") or in international form ("27821234567").
+    whatsappNumber: "082 465 1623",
+    // The camp's email address for the "Send by email" button. Leave it empty ("") to hide that button.
+    email: "info.avantivaal@gmail.com",
+    // Show the "from R... a night" prices on the first step (true) or hide them (false)
+    showPrices: true
+};
+
+// The stays guests can ask for. "from" = the lowest price (Low season, standard rate) - keep it the same as the Booking System's prices.
+const STAYS = [
+    { id: "caravan",  name: "Caravan Stand", icon: "🚐", from: 350,  per: "a night",      unitWord: ["stand", "stands"],   color: "#3182ce" },
+    { id: "fishing",  name: "Fishing Cabin", icon: "🎣", from: 550,  per: "a night",      unitWord: ["cabin", "cabins"],   color: "#38a169" },
+    { id: "wood",     name: "Wood Home",     icon: "🏡", from: 800,  per: "a night",      unitWord: ["home", "homes"],     color: "#dd6b20" },
+    { id: "big",      name: "Big Home",      icon: "🏠", from: 1500, per: "a night",      unitWord: ["home", "homes"],     color: "#805ad5" },
+    { id: "day",      name: "Day Visit",     icon: "☀️", from: 100,  per: "per person",   unitWord: null,                  color: "#319795", dayVisit: true }
+];
+const MAX_NIGHTS = 120;
+// ================================================================
+
+const $ = id => document.getElementById(id);
+const state = { step: 1, stay: null, arrive: "", leave: "", visit: "", people: 2, kids: 0, cars: 1, units: 1, name: "", notes: "" };
+
+// ---------- WhatsApp number ----------
+// "082 123 4567" -> "27821234567"; "+27 82..." -> "2782..."; anything else: digits only
+function waNumber() {
+    let d = String(SETTINGS.whatsappNumber || "").replace(/[^0-9]/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.length === 10 && d.startsWith("0")) d = "27" + d.slice(1);
+    return d.length >= 10 ? d : "";
+}
+
+// ---------- Dates (local time, no time-zone slips) ----------
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function parseIso(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return null; const [y, m, d] = s.split("-").map(Number); const dt = new Date(y, m - 1, d); return dt.getMonth() === m - 1 ? dt : null; }
+function toIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function addDays(iso, n) { const d = parseIso(iso); d.setDate(d.getDate() + n); return toIso(d); }
+function today() { return toIso(new Date()); }
+function nice(iso) { const d = parseIso(iso); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
+function nightsBetween(a, b) { return Math.round((parseIso(b) - parseIso(a)) / 86400000); }
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function stay() { return STAYS.find(s => s.id === state.stay) || null; }
+
+// ---------- Step 1 ----------
+function renderTypes() {
+    const box = $("types");
+    STAYS.forEach(s => {
+        const label = document.createElement("label");
+        label.className = "type";
+        label.style.setProperty("--accent", s.color);
+        label.innerHTML = `<input type="radio" name="stay" value="${s.id}">
+            <span class="icon" aria-hidden="true">${s.icon}</span>
+            <span><span class="name"></span>${SETTINGS.showPrices ? `<br><span class="price">from R${s.from.toLocaleString("en-ZA")} ${s.per}</span>` : ""}</span>
+            <span class="tick" aria-hidden="true"></span>`;
+        label.querySelector(".name").textContent = s.name;
+        const input = label.querySelector("input");
+        input.addEventListener("change", () => { state.stay = s.id; markChosen(); prepareDates(); renderSteppers(); go(2); });
+        // Tapping the one already chosen still moves on
+        label.addEventListener("click", e => { if (input.checked && e.target !== input && state.step === 1) { e.preventDefault(); go(2); } });
+        box.appendChild(label);
+    });
+    $("priceNote").hidden = !SETTINGS.showPrices;
+}
+function markChosen() { document.querySelectorAll(".type").forEach(l => l.classList.toggle("on", l.querySelector("input").checked)); }
+
+// ---------- Step 2 ----------
+function prepareDates() {
+    const t = today(), day = !!stay().dayVisit;
+    $("stayDates").hidden = day; $("dayDate").hidden = !day;
+    $("datesHint").textContent = day ? "Choose the day you'd like to visit." : "Choose your arrival and departure dates.";
+    ["arrive", "visitDate"].forEach(id => $(id).min = t);
+    $("leave").min = addDays(state.arrive && state.arrive >= t ? state.arrive : t, 1);
+    $("dateError").textContent = "";
+    showNights();
+}
+function showNights() {
+    const a = $("arrive").value, l = $("leave").value, el = $("nights");
+    if (parseIso(a) && parseIso(l) && l > a) { el.textContent = `${plural(nightsBetween(a, l), "night", "nights")}: ${nice(a)} to ${nice(l)}`; el.hidden = false; }
+    else el.hidden = true;
+}
+$("arrive").addEventListener("change", () => {
+    const a = $("arrive").value;
+    if (parseIso(a)) {
+        $("leave").min = addDays(a, 1);
+        if (!$("leave").value || $("leave").value <= a) $("leave").value = addDays(a, 1);   // a 1-night stay to start with
+    }
+    $("dateError").textContent = ""; showNights();
+});
+$("leave").addEventListener("change", () => { $("dateError").textContent = ""; showNights(); });
+$("datesNext").addEventListener("click", () => {
+    const t = today(), err = $("dateError");
+    if (stay().dayVisit) {
+        const v = $("visitDate").value;
+        if (!parseIso(v)) { err.textContent = "Please choose the date of your visit."; return; }
+        if (v < t) { err.textContent = "That date has already passed. Please choose today or a later date."; return; }
+        state.visit = v;
+    } else {
+        const a = $("arrive").value, l = $("leave").value;
+        if (!parseIso(a)) { err.textContent = "Please choose your arrival date."; return; }
+        if (a < t) { err.textContent = "The arrival date has already passed. Please choose today or a later date."; return; }
+        if (!parseIso(l)) { err.textContent = "Please choose your departure date."; return; }
+        if (l <= a) { err.textContent = "Departure must be at least one day after arrival."; return; }
+        if (nightsBetween(a, l) > MAX_NIGHTS) { err.textContent = `For stays longer than ${MAX_NIGHTS} nights, please send us a normal WhatsApp message.`; return; }
+        state.arrive = a; state.leave = l;
+    }
+    err.textContent = ""; go(3);
+});
+
+// ---------- Step 3 ----------
+function renderSteppers() {
+    const s = stay(), rows = [
+        { key: "people", label: "People aged 6 and older", min: 1, max: 99 },
+        { key: "kids", label: "Kids under 6", note: "(free)", min: 0, max: 99 },
+        { key: "cars", label: "Vehicles", min: 0, max: 20 }
+    ];
+    if (s.unitWord) rows.push({ key: "units", label: `How many ${s.unitWord[1]}?`, min: 1, max: 30 });
+    else state.units = 1;
+    const box = $("steppers"); box.innerHTML = "";
+    rows.forEach(r => {
+        state[r.key] = Math.min(r.max, Math.max(r.min, state[r.key]));
+        const row = document.createElement("div");
+        row.className = "stepper-row";
+        const id = "lbl_" + r.key;
+        row.innerHTML = `<span class="label" id="${id}"></span>
+            <div class="stepper" role="group" aria-labelledby="${id}">
+                <button type="button" data-d="-1" aria-label="One less">−</button>
+                <output aria-live="polite"></output>
+                <button type="button" data-d="1" aria-label="One more">+</button>
+            </div>`;
+        row.querySelector(".label").innerHTML = "";
+        row.querySelector(".label").append(r.label);
+        if (r.note) { const n = document.createElement("span"); n.className = "note"; n.textContent = " " + r.note; row.querySelector(".label").append(n); }
+        const out = row.querySelector("output"), [minus, plus] = row.querySelectorAll("button");
+        const paint = () => { out.textContent = state[r.key]; minus.disabled = state[r.key] <= r.min; plus.disabled = state[r.key] >= r.max; };
+        row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+            state[r.key] = Math.min(r.max, Math.max(r.min, state[r.key] + Number(b.dataset.d))); paint();
+        }));
+        paint();
+        box.appendChild(row);
+    });
+}
+
+// ---------- Step 4 ----------
+$("nameNext").addEventListener("click", () => {
+    const n = $("guestName").value.replace(/\s+/g, " ").trim();
+    if (n.length < 2) { $("nameError").textContent = "Please type your name so we know who the booking is for."; $("guestName").focus(); return; }
+    state.name = n;
+    state.notes = $("notes").value.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    $("nameError").textContent = ""; go(5);
+});
+$("guestName").addEventListener("input", () => $("nameError").textContent = "");
+
+// ---------- Step 5: the message ----------
+function peopleLine() { return `${state.people}${state.kids ? ` + ${plural(state.kids, "kid", "kids")} under 6` : ""}`; }
+function stayLine() { const s = stay(); return s.unitWord && state.units > 1 ? `${s.name} x ${state.units}` : s.name; }
+
+// Plain text on purpose: icons inside a WhatsApp link can arrive garbled, so the message has none. *word* = bold in WhatsApp.
+function buildMessage() {
+    const s = stay(), L = [];
+    if (s.dayVisit) {
+        L.push("*Day visit request - Avanti Camp Site*", "");
+        L.push(`*Date:* ${nice(state.visit)}`);
+    } else {
+        L.push("*Booking request - Avanti Camp Site*", "");
+        L.push(`*Stay:* ${stayLine()}`);
+        L.push(`*Arrive:* ${nice(state.arrive)}`);
+        L.push(`*Leave:* ${nice(state.leave)} (${plural(nightsBetween(state.arrive, state.leave), "night", "nights")})`);
+    }
+    L.push(`*People:* ${peopleLine()}`);
+    L.push(`*Vehicles:* ${state.cars}`);
+    L.push(`*Name:* ${state.name}`);
+    if (state.notes) L.push(`*Notes:* ${state.notes}`);
+    L.push("", s.dayVisit ? "Please let me know if that day is fine. Thank you!" : "Please let me know if you have space. Thank you!");
+    return L.join("\n");
+}
+
+function renderSummary() {
+    const s = stay(), rows = [["Stay", stayLine()]];
+    if (s.dayVisit) rows.push(["Date", nice(state.visit)]);
+    else {
+        rows.push(["Arrive", nice(state.arrive)]);
+        rows.push(["Leave", `${nice(state.leave)} (${plural(nightsBetween(state.arrive, state.leave), "night", "nights")})`]);
+    }
+    rows.push(["People", peopleLine()], ["Vehicles", String(state.cars)], ["Name", state.name]);
+    if (state.notes) rows.push(["Notes", state.notes]);
+    const dl = $("summary"); dl.innerHTML = "";
+    rows.forEach(([k, v]) => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.appendChild(d); });
+
+    const num = waNumber(), btn = $("sendBtn");
+    if (num) { btn.href = `https://wa.me/${num}?text=${encodeURIComponent(buildMessage())}`; btn.removeAttribute("aria-disabled"); }
+    else { btn.href = "#"; btn.setAttribute("aria-disabled", "true"); }
+    const mail = campEmail(), mb = $("mailBtn");
+    mb.hidden = !mail;
+    if (mail) mb.href = `mailto:${mail}?subject=${encodeURIComponent(emailSubject())}&body=${encodeURIComponent(buildMessage().replace(/\*/g, ""))}`;
+    $("copied").textContent = "";
+}
+
+// ---------- Email ----------
+function campEmail() { const e = String(SETTINGS.email || "").trim(); return /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e) ? e : ""; }
+// Every subject starts with "Booking request" / "Day visit request", so a Gmail filter can label them all
+function emailSubject() {
+    const s = stay();
+    return s.dayVisit ? `Day visit request - ${nice(state.visit)} - ${state.name}` : `Booking request - ${stayLine()} - ${nice(state.arrive)} - ${state.name}`;
+}
+
+$("copyBtn").addEventListener("click", async () => {
+    const text = buildMessage(), num = waNumber();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+    }
+    $("copied").textContent = ok
+        ? `Copied. Paste it in a WhatsApp message to ${num ? "+" + num : "the camp"} and press send.`
+        : "Could not copy on this phone. Please type your request in WhatsApp instead.";
+});
+
+$("startOver").addEventListener("click", () => {
+    Object.assign(state, { stay: null, arrive: "", leave: "", visit: "", people: 2, kids: 0, cars: 1, units: 1, name: "", notes: "" });
+    ["arrive", "leave", "visitDate", "guestName", "notes"].forEach(id => $(id).value = "");
+    document.querySelectorAll('input[name=stay]').forEach(i => i.checked = false);
+    markChosen();
+    go(1);
+});
+
+// ---------- Moving between steps ----------
+function go(n, first) {
+    state.step = n;
+    document.querySelectorAll(".step").forEach(s => s.hidden = Number(s.dataset.step) !== n);
+    document.querySelectorAll("#progress li").forEach((li, i) => { li.className = i + 1 < n ? "done" : i + 1 === n ? "now" : ""; if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    if (n === 5) renderSummary();
+    const h = document.querySelector(`.step[data-step="${n}"] h2`);
+    if (first) return;   // on opening the page, leave the focus and scroll alone
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => go(Math.max(1, state.step - 1))));
+document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => go(state.step + 1)));
+
+$("setupNote").hidden = !!waNumber();
+renderTypes();
+go(1, true);
+</script>
+</body>
+</html>
