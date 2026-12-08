@@ -205,7 +205,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 1
             <p class="hint">Tap one to choose.</p>
             <fieldset class="types" id="types"><legend class="sr" style="position:absolute;left:-9999px;">Type of stay</legend></fieldset>
             <p class="small" id="priceNote">Prices are the lowest Low season rate. We'll send you the exact price for your dates.</p>
-            <div class="goodtoknow"><b>Good to know</b><span>🕑 Check-in from 14:00 · check-out by 10:00</span><span>🚪 Gate open 07:00 – 18:00</span><span>🐾 No pets allowed</span><span>💳 20% of the full stay amount confirms your booking</span></div>
+            <div class="goodtoknow"><b>Good to know</b><span>🕑 Check-in from 14:00 · check-out by 10:00</span><span>🚪 Gate open 07:00 – 18:00</span><span>🐾 No pets allowed</span><span>💳 20% of the full stay amount confirms your booking</span><span>🔐 We never change our bank details by message. If in doubt, phone us first on <b id="bankSafePhone">082 465 1623</b>.</span></div>
         </section>
 
         <!-- Step 2: dates -->
@@ -290,6 +290,9 @@ const MAX_NIGHTS = 120;
 const $ = id => document.getElementById(id);
 const FRESH = { stay: null, arrive: "", leave: "", visit: "", people: 2, kids: 0, cars: 1, units: 1, name: "", notes: "", kind: "book" };
 const state = { step: 1, ...FRESH };
+
+// the phone number in "Good to know" (bank details warning) follows the setting above
+{ const el = document.getElementById("bankSafePhone"); if (el && SETTINGS.whatsappNumber) el.textContent = SETTINGS.whatsappNumber; }
 
 // ---------- WhatsApp number ----------
 // "082 123 4567" -> "27821234567"; "+27 82..." -> "2782..."; anything else: digits only
