@@ -61,7 +61,6 @@ h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); }
 .type.on .tick { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 4px #fff; }
 .type:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
 .small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
-.privacy { margin: 4px 0 10px; line-height: 1.45; }
 .goodtoknow { margin-top: 14px; background: var(--soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
 .goodtoknow b { color: var(--navy); }
 
@@ -245,7 +244,6 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 1
             <div class="field"><label for="guestName">Your name and surname</label><input type="text" id="guestName" autocomplete="name" maxlength="80" placeholder="e.g. Johan Pretorius"></div>
             <div class="field"><label for="notes">Any questions or special requests? <span class="note">(optional)</span></label>
                 <textarea id="notes" maxlength="400" placeholder="e.g. arriving late, or anything you'd like to ask us"></textarea></div>
-            <p class="small privacy">🔒 <b>Your privacy:</b> we use your name, phone number and email only to answer your request and manage your booking. We never sell or share them.</p>
             <p class="error" id="nameError" role="alert"></p>
             <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn next" type="button" id="nameNext">Next</button></div>
         </section>
