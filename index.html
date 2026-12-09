@@ -895,7 +895,23 @@ $("viewsTrack").addEventListener("keydown", e => {
     if (e.key === "ArrowLeft") { e.preventDefault(); showSlide(slideIndex() - 1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); showSlide(slideIndex() + 1); }
 });
-{ let wait; $("viewsTrack").addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(paintViews, 80); }, { passive: true }); }
+// Keep the "3 / 8" count right however the photos move: the arrows, the keyboard, or a swipe with a finger.
+// Some phone browsers send few or no scroll events while a finger swipe glides and snaps to a photo, so the
+// photos also report themselves when they come into view, and the count is checked again after the finger lifts.
+function watchViews() {
+    const track = $("viewsTrack");
+    let frame = 0, wait;
+    const soon = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; paintViews(); }); };   // at most once per screen refresh
+    const settle = () => { clearTimeout(wait); wait = setTimeout(paintViews, 120); };                       // once more when it has stopped
+    track.addEventListener("scroll", () => { soon(); settle(); }, { passive: true });
+    track.addEventListener("scrollend", paintViews);
+    ["touchend", "touchcancel", "pointerup"].forEach(type => track.addEventListener(type, () => { [150, 400, 800].forEach(ms => setTimeout(paintViews, ms)); }, { passive: true }));
+    if ("IntersectionObserver" in window) {
+        const inView = new IntersectionObserver(soon, { root: track, threshold: [0.55, 0.9] });
+        [...track.children].forEach(photo => inView.observe(photo));
+    }
+    window.addEventListener("resize", settle);
+}
 
 // ---------- Contact details in the footer follow the settings above ----------
 {
@@ -909,6 +925,7 @@ $("viewsTrack").addEventListener("keydown", e => {
 $("setupNote").hidden = !!waNumber();
 renderTypes();
 renderViews();
+watchViews();
 paintViews();
 go(1, true);
 </script>
