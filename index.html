@@ -2,217 +2,380 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Safety: the page may only run its own code and load nothing from other websites -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Safety: the page may only run its own code and show its own photos (from this site); it loads nothing from other websites -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Book at Avanti Camp Site</title>
 <meta name="description" content="Send Avanti Camp Site a booking request on WhatsApp: pick your stay, dates and people.">
+<meta name="theme-color" content="#0b2136">
+<!-- The picture and text WhatsApp shows when this link is shared -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book at Avanti Camp Site, Vaal Marina">
+<meta property="og:description" content="Pick your stay, dates and people, and send your booking request on WhatsApp.">
+<meta property="og:url" content="https://avanticamp-booking.github.io/">
+<meta property="og:image" content="https://avanticamp-booking.github.io/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <style>
-/* Colours of the dam at sunset: lake mist, deep water, reeds, evening sun */
+/* VOICE occasion: the first thing a guest sees of the camp, warm and inviting, but still a quick form
+   IDEA an evening on the Vaal Dam: each stay drawn as its own little scene, the request shown as a ticket
+   PICTURE full-width dusk scene of the dam: a fisherman's boat, the jetty, a lit cabin, acacias, the setting sun
+   COLOUR white ground, deep dam blue, lake teal for choices, sunset coral for the step you are on, WhatsApp green to send
+   TYPE the phone's own sans-serif (the page loads nothing from other websites), heavy headings, plain text
+   LAYOUT laptop: scene band, booking card on the left overlapping it, guest info on the right; phone: scene, card, info, footer */
 :root {
-    --bg: #e8f0ef; --card: #ffffff; --text: #213b48; --muted: #587080; --border: #d3e1e0;
-    --navy: #173544;      /* deep water ink: headings */
-    --blue: #136f7f;      /* dam teal: buttons and choices */
-    --soft: #e2f0f0;      /* light teal wash for chosen things */
-    --sun: #f0a73a;       /* evening sun */
-    --green: #25d366; --green-dark: #128c4b; --warn-bg: #fffaf0; --warn: #c05621;
+    --deep: #0e2f3d;      /* deep dam water: headings, footer */
+    --ink: #17323d;       /* text */
+    --muted: #55707a;
+    --line: #d9e4e6;
+    --lake: #0f6f80;      /* dam teal: buttons and choices */
+    --lake-dark: #0b5867;
+    --wash: #eaf4f5;      /* light teal wash */
+    --coral: #e0582c;     /* sunset: the step you are on */
+    --wa: #1a9850;        /* WhatsApp green: the send button */
+    --wa-dark: #147c41;
+    color-scheme: light;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+.gut { padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+.in { max-width: 1160px; margin: 0 auto; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* The picture at the top: a fisherman on the dam at sunset */
-.hero { position: relative; aspect-ratio: 400 / 250; border-radius: 22px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(19, 70, 84, 0.18); }
-.hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero-text { position: absolute; left: 0; right: 0; top: 0; padding: 18px 20px 0; text-align: center; }
-h1 { margin: 0; font-size: clamp(24px, 8vw, 34px); line-height: 1.1; color: var(--navy); letter-spacing: -0.6px; font-weight: 800; white-space: nowrap; }
-.sub { color: #35586a; margin: 4px 0 0; font-size: 16px; font-weight: 600; }
+/* The picture at the top: an evening on the dam */
+.hero { position: relative; height: clamp(340px, 44vw, 560px); background: #0b2136; overflow: hidden; }
+.hero > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* With a photo: the photo fills the top and the drawing stays hidden (it comes back if the photo can't load) */
+.hero-photo, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.hero-photo { object-fit: cover; object-position: 50% 62%; }
+.hero-shade { background: linear-gradient(180deg, rgba(6, 18, 30, 0.6) 0%, rgba(6, 18, 30, 0.2) 40%, rgba(6, 18, 30, 0) 62%, rgba(6, 18, 30, 0.25) 100%), linear-gradient(90deg, rgba(6, 18, 30, 0.5) 0%, rgba(6, 18, 30, 0) 60%); }
+.hero.has-photo .hero-photo, .hero.has-photo .hero-shade { display: block; }
+.hero.has-photo > svg { display: none; }
+.hero-text { position: relative; padding-top: max(clamp(28px, 4.5vw, 64px), calc(env(safe-area-inset-top, 0px) + 16px)); }
+h1 { margin: 0; color: #fff; font-size: clamp(40px, 6.6vw, 72px); line-height: 1; letter-spacing: -0.03em; font-weight: 800; text-shadow: 0 1px 14px rgba(6, 20, 34, 0.35); }
+h1 span { display: block; }
+.place { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: #ffd6ae; font-size: 17px; font-weight: 600; }
+.place svg { width: 18px; height: 18px; flex: none; }
+.maplink { margin-left: 8px; padding: 3px 12px; border: 1px solid rgba(255, 214, 174, 0.55); border-radius: 999px; color: #ffe4c8; font-size: 14px; font-weight: 600; text-decoration: none; background: rgba(10, 31, 51, 0.35); }
+.maplink:hover { background: rgba(255, 214, 174, 0.16); }
+.maplink:focus-visible { outline: 3px solid #ffd6ae; outline-offset: 2px; }
 .boat { transform-box: fill-box; transform-origin: 50% 100%; animation: bob 5s ease-in-out infinite; }
-.float-ring { transform-box: fill-box; transform-origin: center; animation: ring 5s ease-out infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(1.2px) rotate(-1.2deg); } }
-@keyframes ring { 0% { transform: scale(0.6); opacity: 0.9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .boat, .float-ring { animation: none; } }
+.ring { transform-box: fill-box; transform-origin: center; animation: ring 5s ease-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(1.4px) rotate(-1.2deg); } }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.9; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .boat, .ring { animation: none; } }
 
-.setup { background: var(--warn-bg); border: 2px solid #f6ad55; color: #7b341e; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
-.setup b { color: #7b341e; }
+/* Booking card, photos and guest info. Phone: one column in that order. Laptop: card and info side by side, photos full width below. */
+.main { display: grid; gap: 44px; padding-bottom: 56px; }
+.booking { order: 1; position: relative; z-index: 2; margin-top: -64px; }
+.views { order: 2; }
+.aside { order: 3; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px 22px 26px; box-shadow: 0 1px 2px rgba(14, 47, 61, 0.06), 0 20px 44px -24px rgba(14, 47, 61, 0.5); }
+@media (min-width: 900px) {
+    .main { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+    .booking { grid-column: 1; grid-row: 1; }
+    .aside { grid-column: 2; grid-row: 1; padding-top: 40px; }
+    .views { grid-column: 1 / -1; grid-row: 2; }
+}
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 16px; }
+.sec-head h2 { margin: 0; }
+.sec-head p { margin: 0; font-size: 14px; color: var(--muted); }
 
-.progress { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
-.progress li { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
-.progress li::before { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--border); margin-bottom: 5px; }
-.progress li.done::before, .progress li.now::before { background: var(--blue); }
-.progress li.now { color: var(--navy); font-weight: 700; }
+/* The views: a swipe-through row on a phone, a photo wall on wider screens */
+.views-track { position: relative; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * max(5vw, 16px)); padding: 0 max(5vw, 16px); scroll-padding: 0 max(5vw, 16px); }
+.views-track::-webkit-scrollbar { display: none; }
+.views-track:focus-visible { outline: 3px solid var(--lake); outline-offset: 4px; }
+.shot { position: relative; flex: 0 0 84%; margin: 0; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; scroll-snap-align: center; background: var(--wash); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.3; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55)); }
+.views-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.views-nav button { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid var(--line); background: #fff; color: var(--deep); cursor: pointer; display: grid; place-items: center; }
+.views-nav button:disabled { opacity: 0.35; cursor: default; }
+.views-nav button svg { width: 20px; height: 20px; }
+.views-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.credit { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+@media (min-width: 600px) {
+    .views-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(140px, 16vw, 210px); grid-auto-flow: dense; overflow: visible; margin: 0; padding: 0; }
+    .shot { aspect-ratio: auto; }
+    .shot.big { grid-column: span 2; grid-row: span 2; }
+    .shot.wide { grid-column: span 2; }
+    .views-nav { display: none; }
+}
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px; box-shadow: 0 2px 8px rgba(19, 70, 84, 0.07); }
-h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); }
-.hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+.setup { background: #fff8ec; border: 2px solid #f3b66b; color: #8a3f0f; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 18px; }
 
-/* Step 1: stay types */
-.types { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
-.type { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 14px; border: 2px solid var(--border); border-left: 7px solid var(--accent); border-radius: 12px; cursor: pointer; background: #fff; transition: border-color 0.12s, background 0.12s; min-height: 64px; }
-.type:hover { background: #f4f9f9; }
+.progress { display: flex; gap: 6px; margin: 0 0 20px; padding: 0; list-style: none; }
+.progress li { flex: 1; text-align: center; font-size: 13px; color: var(--muted); }
+.progress li::before { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 6px; }
+.progress li.done::before { background: var(--lake); }
+.progress li.now::before { background: var(--coral); }
+.progress li.now { color: var(--ink); font-weight: 700; }
+
+h2 { margin: 0 0 4px; font-size: clamp(22px, 3.2vw, 26px); line-height: 1.15; letter-spacing: -0.015em; color: var(--deep); font-weight: 800; }
+h2[tabindex]:focus { outline: none; }
+.hint { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+.small { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+
+/* Step 1: the stays, each with its own little picture */
+.types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; border: 0; }
+.type { position: relative; display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.type:hover { border-color: var(--accent); transform: translateY(-2px); }
+.type.wide { grid-column: 1 / -1; }
 .type input { position: absolute; opacity: 0; pointer-events: none; }
-.type .icon { font-size: 30px; line-height: 1; width: 36px; text-align: center; flex: none; }
-.type .name { font-weight: 700; font-size: 17px; color: var(--navy); }
-.type .price { font-size: 14px; color: var(--muted); }
-.type .tick { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); flex: none; }
-.type.on { border-color: var(--accent); background: #f4f9f9; }
-.type.on .tick { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 4px #fff; }
-.type:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
-.small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
-.goodtoknow { margin-top: 14px; background: var(--soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
-.goodtoknow b { color: var(--navy); }
+.type .art { display: block; aspect-ratio: 160 / 96; background: var(--wash); }
+.type.wide .art { aspect-ratio: 320 / 96; }
+.type .art svg { display: block; width: 100%; height: 100%; }
+.type .txt { display: block; padding: 10px 12px 12px; }
+.type .name { display: block; font-weight: 800; font-size: 17px; line-height: 1.25; color: var(--deep); }
+.type .price { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.type .price b { color: var(--ink); font-weight: 700; white-space: nowrap; }
+.type .price .per { white-space: nowrap; }
+.type .tick { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); border: 2px solid rgba(23, 50, 61, 0.2); display: grid; place-items: center; }
+.type .tick svg { width: 16px; height: 16px; opacity: 0; }
+.type.on { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 111, 128, 0.18); }
+.type.on .tick { background: var(--accent); border-color: #fff; }
+.type.on .tick svg { opacity: 1; }
+.type:has(input:focus-visible) { outline: 3px solid var(--lake); outline-offset: 2px; }
+
+/* The stay you picked, shown above steps 2 to 5 */
+.chosen { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 8px 8px 8px 8px; border: 1px solid var(--line); border-radius: 14px; background: #fafcfc; }
+.chosen .thumb { flex: none; width: 76px; height: 46px; border-radius: 10px; overflow: hidden; }
+.chosen .thumb svg { display: block; width: 100%; height: 100%; }
+.chosen .what { flex: 1; line-height: 1.3; }
+.chosen .what b { display: block; color: var(--deep); font-size: 16px; }
+.chosen .what span { font-size: 13px; color: var(--muted); }
+.linkish { background: none; border: 0; color: var(--lake); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 10px 6px; }
 
 /* Fields */
+.dates { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .field { margin-bottom: 16px; }
-.field label, .field .label { display: block; font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 15px; }
-.field .note { font-weight: 400; color: var(--muted); font-size: 13px; }
-.kinds { border: 0; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-.kinds legend { display: block; width: 100%; padding: 0; font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 15px; }
+.field label, .field .label { display: block; font-weight: 700; color: var(--deep); margin-bottom: 6px; font-size: 15px; }
+.note { font-weight: 400; color: var(--muted); font-size: 13px; }
+input[type=date], input[type=text], textarea { display: block; width: 100%; font: inherit; font-size: 17px; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); min-height: 52px; }
+textarea { min-height: 88px; resize: vertical; }
+input:focus, textarea:focus { outline: none; border-color: var(--lake); box-shadow: 0 0 0 3px rgba(15, 111, 128, 0.15); }
+.nights { grid-column: 1 / -1; background: var(--wash); color: var(--deep); border-radius: 12px; padding: 11px 14px; font-weight: 700; text-align: center; }
+.error { color: #b42318; font-size: 14px; font-weight: 600; margin: 8px 0 0; min-height: 1em; }
+.kinds { border: 0; padding: 0; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds legend { display: block; width: 100%; padding: 0; font-weight: 700; color: var(--deep); margin-bottom: 6px; font-size: 15px; }
 .kind { flex: 1 1 140px; position: relative; cursor: pointer; }
 .kind input { position: absolute; opacity: 0; pointer-events: none; }
-.kind span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 8px 10px; border: 2px solid var(--border); border-radius: 10px; font-weight: 700; color: var(--navy); background: #fff; }
-.kind input:checked + span { border-color: var(--blue); background: var(--soft); color: var(--blue); }
-.kind input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
-input[type=date], input[type=text], textarea { width: 100%; font: inherit; font-size: 17px; padding: 12px 12px; border: 2px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); min-height: 50px; }
-textarea { min-height: 84px; resize: vertical; }
-input:focus, textarea:focus { outline: none; border-color: var(--blue); }
-.nights { background: var(--soft); color: var(--navy); border-radius: 10px; padding: 10px 12px; font-weight: 700; text-align: center; }
-.error { color: #c53030; font-size: 14px; font-weight: 600; margin: 8px 0 0; min-height: 1em; }
+.kind span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 50px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; font-weight: 700; color: var(--deep); background: #fff; }
+.kind input:checked + span { border-color: var(--lake); background: var(--wash); color: var(--lake-dark); }
+.kind input:focus-visible + span { outline: 3px solid var(--lake); outline-offset: 2px; }
 
-/* Steppers */
-.stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.stepper-row:last-of-type { border-bottom: 0; }
-.stepper-row .label { margin: 0; }
+/* Plus and minus counters */
+.stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.stepper-row:last-child { border-bottom: 0; }
+.stepper-row .label { font-weight: 600; color: var(--deep); }
 .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
-.stepper button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; color: var(--blue); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; font-family: inherit; }
-.stepper button:disabled { border-color: var(--border); color: #b9cccb; cursor: default; }
-.stepper output { min-width: 34px; text-align: center; font-size: 20px; font-weight: 700; color: var(--navy); }
+.stepper button { width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 2px solid var(--lake); background: #fff; color: var(--lake); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; font-family: inherit; display: grid; place-items: center; }
+.stepper button:hover:not(:disabled) { background: var(--wash); }
+.stepper button:disabled { border-color: var(--line); color: #b5c7ca; cursor: default; }
+.stepper output { min-width: 36px; text-align: center; font-size: 21px; font-weight: 800; color: var(--deep); font-variant-numeric: tabular-nums; }
 
 /* Buttons */
-.nav { display: flex; gap: 10px; margin-top: 20px; }
-.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 12px; border: 0; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; text-decoration: none; padding: 0 16px; }
-.btn.next { background: var(--blue); color: #fff; }
-.btn.back { flex: 0 0 auto; background: #e6eeee; color: var(--navy); }
-.btn.send { display: flex; width: 100%; background: var(--green); color: #fff; font-size: 18px; }
-h2[tabindex]:focus { outline: none; }
-.btn.send:hover { background: #1ebd56; }
-.btn.send[aria-disabled=true] { background: #a0aec0; pointer-events: none; }
-.btn.mail { display: flex; width: 100%; margin-top: 10px; background: #fff; color: var(--blue); border: 2px solid var(--blue); font-size: 16px; }
-.btn.mail[hidden] { display: none; }
-.btn.mail:hover { background: var(--soft); }
-.btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-.linkish { background: none; border: 0; color: var(--blue); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 8px 0; }
+.nav { display: flex; gap: 10px; margin-top: 22px; }
+.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 14px; border: 0; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; text-decoration: none; padding: 0 18px; transition: background 0.15s; }
+.btn.next { background: var(--lake); color: #fff; }
+.btn.next:hover { background: var(--lake-dark); }
+.btn.back { flex: 0 0 auto; background: #edf2f3; color: var(--deep); }
+.btn.back:hover { background: #e1e9eb; }
+.btn.grow { flex: 1; }
+.btn.send { display: flex; width: 100%; min-height: 58px; background: var(--wa); color: #fff; font-size: 18px; }
+.btn.send:hover { background: var(--wa-dark); }
+.btn.send svg { width: 22px; height: 22px; flex: none; }
+.btn.send[aria-disabled=true] { background: #a6b4bb; pointer-events: none; }
+.btn.mail { display: flex; width: 100%; margin-top: 10px; background: #fff; color: var(--lake-dark); border: 2px solid var(--lake); font-size: 16px; }
+.btn.mail:hover { background: var(--wash); }
+.btn:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
 
-/* Review */
-.summary { margin: 0 0 14px; padding: 0; }
-.summary div { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+/* Step 5: the request as a ticket */
+.ticket { position: relative; margin: 0 0 18px; background: var(--wash); border-radius: 16px; }
+.ticket-head { display: flex; align-items: center; gap: 12px; height: 76px; padding: 0 14px; border-bottom: 2px dashed #b4d2d7; }
+.ticket::before, .ticket::after { content: ""; position: absolute; top: 75px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transform: translateY(-50%); }
+.ticket::before { left: -10px; }
+.ticket::after { right: -10px; }
+.ticket-art { flex: none; width: 84px; height: 50px; border-radius: 10px; overflow: hidden; }
+.ticket-art svg { display: block; width: 100%; height: 100%; }
+.ticket-head small { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.ticket-head b { display: block; font-size: 18px; line-height: 1.2; color: var(--deep); }
+.summary { margin: 0; padding: 6px 16px 10px; }
+.summary div { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid #d0e4e7; }
 .summary div:last-child { border-bottom: 0; }
 .summary dt { flex: 0 0 92px; color: var(--muted); font-size: 14px; padding-top: 1px; }
-.summary dd { margin: 0; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
-.edit { font-size: 14px; }
+.summary dd { margin: 0; font-weight: 600; color: var(--deep); overflow-wrap: anywhere; white-space: pre-line; }
 .after { font-size: 14px; color: var(--muted); text-align: center; margin: 12px 0 0; }
-.copied { color: var(--green-dark); font-weight: 700; text-align: center; min-height: 1.2em; font-size: 14px; }
+.center { text-align: center; }
+.copied { color: var(--wa-dark); font-weight: 700; text-align: center; min-height: 1.2em; font-size: 14px; margin: 0; }
 
-.step[hidden] { display: none; }
-footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+/* Guest info beside (laptop) or under (phone) the booking card */
+.aside { display: grid; gap: 36px; align-content: start; }
+@media (min-width: 620px) and (max-width: 899px) { .aside { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.aside h2 { font-size: 21px; margin-bottom: 14px; }
+.route { list-style: none; margin: 0; padding: 0; }
+.route li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding-bottom: 20px; }
+.route li:last-child { padding-bottom: 0; }
+.route li::before { content: ""; position: absolute; left: 20px; top: 48px; bottom: 4px; width: 3px; background: repeating-linear-gradient(var(--lake) 0 5px, transparent 5px 10px); opacity: 0.5; }
+.route li:last-child::before { display: none; }
+.route .ic { width: 44px; height: 44px; border-radius: 50%; background: var(--wash); color: var(--lake); display: grid; place-items: center; }
+.route li:last-child .ic { background: #fdebe2; color: var(--coral); }
+.route .ic svg { width: 22px; height: 22px; }
+.route b { display: block; color: var(--deep); font-size: 16px; padding-top: 2px; }
+.route .txt { display: block; color: var(--muted); font-size: 15px; }
+.facts { list-style: none; margin: 0; padding: 0; }
+.facts li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts li:last-child { border-bottom: 0; }
+.facts svg { flex: none; width: 22px; height: 22px; color: var(--lake); }
+.facts b { color: var(--deep); }
+.safe { display: flex; gap: 12px; margin: 14px 0 0; padding: 14px; border-radius: 14px; background: #fff4e8; color: #5f3a12; font-size: 15px; }
+.safe svg { flex: none; width: 24px; height: 24px; color: #c2621d; margin-top: 1px; }
+.safe b { white-space: nowrap; }
 
-@media (max-width: 380px) {
-    .wrap { padding: 16px 12px 32px; }
-    .card { padding: 16px 14px; }
+footer { background: var(--deep); color: #cfe0e4; padding-top: 34px; padding-bottom: calc(34px + env(safe-area-inset-bottom, 0px)); }
+footer .in { display: grid; gap: 18px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+footer span { display: block; font-size: 14px; color: #9dbac3; }
+footer b, footer a { color: #fff; font-weight: 700; }
+footer a { text-decoration: none; overflow-wrap: anywhere; }
+footer a:hover { text-decoration: underline; }
+footer .brand { display: block; font-size: 20px; letter-spacing: -0.01em; }
+
+@media (max-width: 420px) {
+    .card { padding: 18px 14px 22px; border-radius: 18px; }
+    .types { gap: 10px; }
+    .type .txt { padding: 8px 10px 10px; }
+    .type .name { font-size: 16px; }
     .summary dt { flex-basis: 78px; }
     .stepper button { width: 42px; height: 42px; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-    <header class="hero">
-        <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-            <defs>
-                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#cfe6ea"/><stop offset="0.5" stop-color="#fbe8c4"/><stop offset="1" stop-color="#f6b862"/>
-                </linearGradient>
-                <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#3f8592"/><stop offset="1" stop-color="#123f4c"/>
-                </linearGradient>
-                <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-                    <stop offset="0" stop-color="#fff1c4" stop-opacity="0.9"/><stop offset="1" stop-color="#fff1c4" stop-opacity="0"/>
-                </radialGradient>
-            </defs>
-            <!-- sky and evening sun -->
-            <rect width="400" height="250" fill="url(#sky)"/>
-            <circle cx="300" cy="168" r="62" fill="url(#glow)"/>
-            <circle cx="300" cy="168" r="27" fill="#fbcf63"/>
-            <path d="M328 124 q5 -5 10 0 q5 -5 10 0 M352 112 q4 -4 8 0 q4 -4 8 0" fill="none" stroke="#45606c" stroke-width="1.5" stroke-linecap="round"/>
-            <!-- far and near hills -->
-            <path d="M0 160 C40 146 80 150 120 156 C170 163 210 144 260 150 C310 156 350 146 400 154 L400 178 L0 178 Z" fill="#8fadab"/>
-            <path d="M0 170 C60 160 110 168 170 166 C230 164 280 172 330 166 C360 163 385 166 400 168 L400 180 L0 180 Z" fill="#668c88"/>
-            <!-- the dam, with the sun's reflection -->
-            <rect y="176" width="400" height="74" fill="url(#water)"/>
-            <g fill="#f8cf7a">
-                <rect x="276" y="182" width="48" height="2.4" rx="1.2" opacity="0.85"/>
-                <rect x="283" y="190" width="34" height="2.2" rx="1.1" opacity="0.7"/>
-                <rect x="289" y="198" width="22" height="2" rx="1" opacity="0.55"/>
-                <rect x="294" y="207" width="12" height="1.8" rx="0.9" opacity="0.4"/>
-            </g>
-            <g stroke="#7fb5bf" stroke-width="1.2" stroke-linecap="round" opacity="0.5">
-                <path d="M40 214 h26 M210 226 h30 M330 232 h22 M150 240 h18"/>
-            </g>
-            <!-- fisherman in his boat -->
-            <g class="boat">
-                <path d="M92 196 L168 196 L159 207 C140 210 118 210 101 207 Z" fill="#11303a"/>
-                <path d="M124 196 C123 182 127 175 134 173 C141 175 145 182 144 196 Z" fill="#11303a"/>
-                <circle cx="134" cy="166" r="6" fill="#11303a"/>
-                <path d="M123 162 h22 a2 2 0 0 1 0 2.4 h-22 a2 2 0 0 1 0 -2.4 Z M128 162 v-6 a6 3 0 0 1 12 0 v6 Z" fill="#11303a"/>
-                <path d="M140 181 L152 177" stroke="#11303a" stroke-width="3" stroke-linecap="round"/>
-                <path d="M150 180 Q182 140 222 124" fill="none" stroke="#11303a" stroke-width="1.8" stroke-linecap="round"/>
-            </g>
-            <path d="M222 124 Q229 160 231 200" fill="none" stroke="#11303a" stroke-width="0.8" opacity="0.6"/>
-            <ellipse class="float-ring" cx="231" cy="203" rx="8" ry="1.8" fill="none" stroke="#bfe0e4" stroke-width="1"/>
-            <circle cx="231" cy="201" r="2.6" fill="#e2553b"/>
-            <!-- reeds on the bank -->
-            <g fill="none" stroke="#1b3a2f" stroke-width="2.4" stroke-linecap="round">
-                <path d="M14 250 Q12 220 20 192 M24 250 Q26 214 34 200 M6 250 Q2 228 4 206 M36 250 Q40 232 52 214"/>
-                <path d="M372 250 Q374 222 366 198 M384 250 Q388 220 394 206 M362 250 Q356 232 348 220"/>
-            </g>
-            <g fill="#3b2a1d">
-                <rect x="17" y="184" width="5" height="16" rx="2.5" transform="rotate(14 19 192)"/>
-                <rect x="31" y="193" width="5" height="14" rx="2.5" transform="rotate(30 33 200)"/>
-                <rect x="363" y="190" width="5" height="16" rx="2.5" transform="rotate(-12 365 198)"/>
-            </g>
-        </svg>
-        <div class="hero-text">
-            <h1>Avanti Camp Site</h1>
-            <p class="sub">Vaal Marina</p>
+<header class="hero has-photo">
+    <!-- The top photo. Without it (or if it can't load) the drawing below shows instead. -->
+    <img class="hero-photo" id="heroPhoto" src="photos/hero-sunset.jpg" alt="Sunset over the Vaal Dam from the camp, under a willow" fetchpriority="high">
+    <div class="hero-shade"></div>
+    <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="274" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#0a1f33"/><stop offset="0.5" stop-color="#21406a"/><stop offset="0.78" stop-color="#6a5c8c"/><stop offset="0.92" stop-color="#d27a72"/><stop offset="1" stop-color="#f6b46a"/>
+            </linearGradient>
+            <linearGradient id="hEast" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#0a1f33" stop-opacity="0.8"/><stop offset="0.55" stop-color="#0a1f33" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="hGlow" cx="560" cy="264" r="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#ffe2a0" stop-opacity="0.95"/><stop offset="0.3" stop-color="#ffab6a" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9a6a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hWater" x1="0" y1="272" x2="0" y2="500" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#c98073"/><stop offset="0.14" stop-color="#7c5c7e"/><stop offset="0.45" stop-color="#284462"/><stop offset="1" stop-color="#091a28"/>
+            </linearGradient>
+            <radialGradient id="hLamp">
+                <stop offset="0" stop-color="#ffd27a" stop-opacity="0.5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <!-- evening sky, darker to the east, glowing where the sun sets -->
+        <rect width="800" height="274" fill="url(#hSky)"/>
+        <circle cx="560" cy="264" r="200" fill="url(#hGlow)"/>
+        <rect width="800" height="274" fill="url(#hEast)"/>
+        <g fill="#fff">
+            <circle cx="612" cy="46" r="1.4" opacity="0.85"/><circle cx="668" cy="92" r="1" opacity="0.6"/><circle cx="726" cy="38" r="1.5" opacity="0.85"/>
+            <circle cx="770" cy="112" r="1" opacity="0.5"/><circle cx="520" cy="70" r="1.1" opacity="0.6"/><circle cx="486" cy="30" r="1" opacity="0.5"/>
+        </g>
+        <circle cx="560" cy="262" r="26" fill="#ffd98a"/>
+        <g fill="none" stroke="#2b2840" stroke-width="2" stroke-linecap="round">
+            <path d="M612 176q6-6 12 0q6-6 12 0"/><path d="M646 158q4-4 8 0q4-4 8 0"/><path d="M590 196q4-4 8 0q4-4 8 0"/>
+        </g>
+        <!-- far hills -->
+        <path d="M0 262C90 258 170 261 250 258C330 255 400 251 460 248C510 246 540 252 580 251C640 248 700 238 760 240C780 241 792 242 800 243V274H0Z" fill="#59496e"/>
+        <path d="M0 268C120 264 240 268 360 266C480 264 620 268 800 265V277H0Z" fill="#3b3352"/>
+        <!-- the dam, with the sun's path on the water -->
+        <rect y="272" width="800" height="228" fill="url(#hWater)"/>
+        <rect y="272" width="800" height="228" fill="url(#hEast)" opacity="0.6"/>
+        <g fill="#ffd48c">
+            <rect x="512" y="279" width="96" height="3" rx="1.5" opacity="0.9"/><rect x="523" y="288" width="74" height="2.6" rx="1.3" opacity="0.75"/>
+            <rect x="532" y="298" width="56" height="2.4" rx="1.2" opacity="0.6"/><rect x="541" y="309" width="38" height="2.2" rx="1.1" opacity="0.45"/>
+            <rect x="548" y="321" width="24" height="2" rx="1" opacity="0.35"/><rect x="554" y="334" width="12" height="1.8" rx="0.9" opacity="0.25"/>
+        </g>
+        <g stroke="#e9a88a" stroke-width="1.4" stroke-linecap="round" opacity="0.35">
+            <path d="M60 330h44M244 356h48M660 352h38M600 392h48M700 396h40M466 352h24"/>
+        </g>
+        <!-- near shore with a cabin, its windows lit, and the jetty -->
+        <path d="M0 270H300C284 278 250 288 206 294C150 300 80 300 0 304Z" fill="#222339"/>
+        <rect x="206" y="240" width="6" height="14" fill="#191a2b"/>
+        <rect x="172" y="258" width="50" height="30" fill="#24253b"/>
+        <path d="M164 261L197 240L230 261Z" fill="#18192a"/>
+        <circle cx="197" cy="271" r="36" fill="url(#hLamp)" opacity="0.6"/>
+        <rect x="179" y="266" width="11" height="9" fill="#ffcf6e"/><rect x="203" y="266" width="11" height="9" fill="#ffcf6e" opacity="0.85"/>
+        <rect x="228" y="289" width="84" height="4" fill="#1b1c2e"/>
+        <g fill="#1b1c2e"><rect x="252" y="292" width="3.5" height="20"/><rect x="276" y="292" width="3.5" height="22"/><rect x="300" y="292" width="3.5" height="24"/></g>
+        <rect x="307" y="268" width="3" height="22" fill="#1b1c2e"/>
+        <circle cx="308.5" cy="266" r="20" fill="url(#hLamp)"/><circle cx="308.5" cy="266" r="4" fill="#ffd27a"/>
+        <rect x="305" y="320" width="7" height="2" rx="1" fill="#ffd27a" opacity="0.35"/>
+        <!-- far shore with acacias -->
+        <path d="M640 271H800V330C770 326 740 322 716 320C690 300 664 282 640 271Z" fill="#222339"/>
+        <g fill="#17182a">
+            <path d="M716 318C717 300 715 286 720 268L725 268C721 286 723 300 723 318Z"/>
+            <path d="M720 272L700 258L703 255L723 268ZM723 270L744 257L747 260L725 273Z"/>
+            <path d="M676 258C686 240 764 238 782 254C766 262 692 264 676 258Z"/>
+            <path d="M662 284C663 274 662 266 665 258H668C666 266 667 274 667 284Z"/>
+            <path d="M640 260C646 249 684 248 692 258C684 263 648 264 640 260Z"/>
+        </g>
+        <!-- a fisherman in his boat, his float in the sun's path -->
+        <g transform="translate(0 -12)">
+        <path d="M346 342C368 347 402 347 424 342L418 350C398 353 372 353 352 350Z" fill="#0e1723" opacity="0.3"/>
+        <g class="boat">
+            <path d="M336 326H436L424 340C400 345 366 345 346 340Z" fill="#0e1723"/>
+            <path d="M374 326C373 310 378 302 386 300C394 302 399 310 398 326Z" fill="#0e1723"/>
+            <circle cx="386" cy="292" r="7" fill="#0e1723"/>
+            <path d="M374 288H398A1.5 1.5 0 0 1 398 291H374A1.5 1.5 0 0 1 374 288ZM379 288V282A7 3.5 0 0 1 393 282V288Z" fill="#0e1723"/>
+            <path d="M393 310L408 304" stroke="#0e1723" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M406 306Q450 262 500 242" fill="none" stroke="#0e1723" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <path d="M500 242Q508 290 510 340" fill="none" stroke="#0e1723" stroke-width="0.9" opacity="0.55"/>
+        <ellipse class="ring" cx="510" cy="343" rx="9" ry="2" fill="none" stroke="#f6c9a6" stroke-width="1.1"/>
+        <circle cx="510" cy="341" r="3" fill="#e0582c"/>
+        </g>
+    </svg>
+    <div class="hero-text gut"><div class="in">
+        <h1><span>Avanti</span> <span>Camp Site</span></h1>
+        <p class="place"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.8" r="2.3" fill="currentColor"/></svg>Vaal Marina
+            <a class="maplink" id="heroMap" href="#" target="_blank" rel="noopener">Directions</a></p>
+    </div></div>
+</header>
+
+<div class="gut"><div class="in main">
+    <main class="card booking" id="booking">
+        <div class="setup" id="setupNote" hidden>
+            <b>Setup needed:</b> the camp's WhatsApp number is not filled in yet, so requests can't be sent.
+            Fill in <b>whatsappNumber</b> at the top of the script in this file.
         </div>
-    </header>
 
-    <div class="setup" id="setupNote" hidden>
-        <b>Setup needed:</b> the camp's WhatsApp number is not filled in yet, so requests can't be sent.
-        Fill in <b>whatsappNumber</b> at the top of the script in this file.
-    </div>
+        <ol class="progress" id="progress" aria-label="Steps">
+            <li>Stay</li><li>Dates</li><li>People</li><li>Name</li><li>Send</li>
+        </ol>
 
-    <ol class="progress" id="progress" aria-label="Steps">
-        <li>Stay</li><li>Dates</li><li>People</li><li>Name</li><li>Send</li>
-    </ol>
+        <div class="chosen" id="chosen" hidden>
+            <span class="thumb" aria-hidden="true"></span>
+            <span class="what"><b></b><span></span></span>
+            <button class="linkish" type="button" id="changeStay">Change</button>
+        </div>
 
-    <main class="card">
         <!-- Step 1: what to book -->
         <section class="step" data-step="1" aria-labelledby="h1s">
             <h2 id="h1s">What would you like to book?</h2>
             <p class="hint">Tap one to choose.</p>
-            <fieldset class="types" id="types"><legend class="sr" style="position:absolute;left:-9999px;">Type of stay</legend></fieldset>
+            <fieldset class="types" id="types"><legend class="sr">Type of stay</legend></fieldset>
             <p class="small" id="priceNote">Prices are the lowest Low season rate. We'll send you the exact price for your dates.</p>
-            <div class="goodtoknow"><b>Good to know</b><span>🕑 Check-in from 14:00 · check-out by 10:00</span><span>🚪 Gate open 07:00 – 18:00</span><span>🐾 No pets allowed</span><span>💳 20% of the full stay amount confirms your booking</span><span>🔐 We never change our bank details by message. If in doubt, phone us first on <b id="bankSafePhone">082 465 1623</b>.</span></div>
         </section>
 
         <!-- Step 2: dates -->
         <section class="step" data-step="2" aria-labelledby="h2s" hidden>
             <h2 id="h2s">When are you coming?</h2>
             <p class="hint" id="datesHint">Choose your arrival and departure dates.</p>
-            <div id="stayDates">
+            <div class="dates" id="stayDates">
                 <div class="field"><label for="arrive">Arrival</label><input type="date" id="arrive"></div>
                 <div class="field"><label for="leave">Departure</label><input type="date" id="leave"></div>
                 <div class="nights" id="nights" hidden></div>
@@ -252,18 +415,62 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 1
         <section class="step" data-step="5" aria-labelledby="h5s" hidden>
             <h2 id="h5s">Check and send</h2>
             <p class="hint">This opens WhatsApp with your request ready. Just press send.</p>
-            <dl class="summary" id="summary"></dl>
-            <a class="btn send" id="sendBtn" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <div class="ticket">
+                <div class="ticket-head"><span class="ticket-art" id="ticketArt" aria-hidden="true"></span><span><small>Avanti Camp Site</small><b id="ticketTitle">Booking request</b></span></div>
+                <dl class="summary" id="summary"></dl>
+            </div>
+            <a class="btn send" id="sendBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.6 0 2.3 1.1 4.3 2.9 5.7l-.8 3.7 4.1-2.1c.7.2 1.5.3 2.3.3 4.7 0 8.5-3.4 8.5-7.6S16.7 3.5 12 3.5z" fill="currentColor"/></svg>Send on WhatsApp</a>
             <a class="btn mail" id="mailBtn" href="#" hidden>Prefer email? Send by email</a>
             <p class="after" id="afterText">We'll check if there's space and reply with the price and how to confirm.</p>
-            <div style="text-align:center;"><button class="linkish" type="button" id="copyBtn">WhatsApp didn't open? Copy the message instead</button></div>
+            <div class="center"><button class="linkish" type="button" id="copyBtn">WhatsApp didn't open? Copy the message instead</button></div>
             <p class="copied" id="copied" aria-live="polite"></p>
-            <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn back" type="button" id="startOver" style="flex:1;">New request</button></div>
+            <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn back grow" type="button" id="startOver">New request</button></div>
         </section>
     </main>
 
-    <footer>Avanti Camp Site, Vaal Marina</footer>
-</div>
+    <section class="views" aria-labelledby="viewsTitle">
+        <div class="sec-head"><h2 id="viewsTitle">The views</h2><p>Willows, sunsets and the water on your doorstep.</p></div>
+        <div class="views-track" id="viewsTrack" tabindex="0" aria-label="Photos of the camp. Swipe or use the arrow keys."></div>
+        <div class="views-nav">
+            <button type="button" id="viewsPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <span class="views-count" id="viewsCount" aria-live="polite"></span>
+            <button type="button" id="viewsNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <p class="credit" id="photoCredit">Photos shared by guests on Google.</p>
+    </section>
+
+    <aside class="aside">
+        <section>
+            <h2>How booking works</h2>
+            <ol class="route">
+                <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4z"/></svg></span>
+                    <span><b>Send your request</b><span class="txt">Choose your stay, dates and people. WhatsApp opens with your message ready.</span></span></li>
+                <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span>
+                    <span><b>We check and reply</b><span class="txt">We see if there's space and send you the price.</span></span></li>
+                <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></svg></span>
+                    <span><b>Pay 20% to confirm</b><span class="txt">20% of the full stay amount confirms your booking.</span></span></li>
+            </ol>
+        </section>
+        <section>
+            <h2>Good to know</h2>
+            <ul class="facts">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><b>Check-in</b> from 14:00, <b>check-out</b> by 10:00</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 20V5M19.5 20V5M4.5 8.5h15M4.5 15.5h15M9.5 8.5v7M14.5 8.5v7"/></svg><span><b>Gate open</b> 07:00 to 18:00</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="2.5"/><path d="M12 9v6.5M8 12.5l4-3 4 3M9.5 21l2.5-5.5 2.5 5.5"/></svg><span><b>Kids under 6</b> stay free</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7.5" cy="10" r="1.6"/><circle cx="11" cy="6.8" r="1.6"/><circle cx="15.5" cy="7.6" r="1.6"/><path d="M8.6 16.6c0-2.2 1.7-4 3.7-4s3.4 1.6 3.4 3.5-1.6 2.6-3.6 2.6-3.5-.3-3.5-2.1z"/><path d="M3.5 3.5l17 17"/></svg><span><b>No pets</b> allowed</span></li>
+            </ul>
+            <p class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+                <span>We never change our bank details by message. If in doubt, phone us first on <b id="bankSafePhone">082 465 1623</b>.</span></p>
+        </section>
+    </aside>
+</div></div>
+
+<footer class="gut"><div class="in">
+    <div><b class="brand">Avanti Camp Site</b><span>Vaal Marina</span></div>
+    <div id="footPhoneBox"><span>WhatsApp or call</span><a id="footPhone" href="#">082 465 1623</a></div>
+    <div id="footMailBox"><span>Email</span><a id="footMail" href="#">info.avantivaal@gmail.com</a></div>
+    <div id="footMapBox"><span>Find us</span><a id="footMap" href="#" target="_blank" rel="noopener">Directions in Google Maps</a></div>
+</div></footer>
 
 <script>
 // ==================== SETTINGS: change these ====================
@@ -273,18 +480,33 @@ const SETTINGS = {
     // The camp's email address for the "Send by email" button. Leave it empty ("") to hide that button.
     email: "info.avantivaal@gmail.com",
     // Show the "from R... a night" prices on the first step (true) or hide them (false)
-    showPrices: true
+    showPrices: true,
+    // The "Directions" buttons open this Google Maps link (the camp's Google listing). Leave it empty ("") to hide them.
+    mapsLink: "https://www.google.com/maps/search/?api=1&query=Avanti%20Camp%20Site%2C%20Vaal%20Marina&query_place_id=ChIJoSRrKe6WlB4RHahd8w7SEtg"
 };
 
 // The stays guests can ask for. "from" = the lowest price (Low season, standard rate) - keep it the same as the Booking System's prices.
+// "color" = the stay's colour (its border and tick when chosen). Each id has its own little picture further down (a new id gets a plain lake picture).
 const STAYS = [
-    { id: "caravan",  name: "Caravan Stand", icon: "🚐", from: 350,  per: "a night",      unitWord: ["stand", "stands"],   color: "#2d6a8e" },
-    { id: "fishing",  name: "Fishing Cabin", icon: "🎣", from: 550,  per: "a night",      unitWord: ["cabin", "cabins"],   color: "#2f855a" },
-    { id: "wood",     name: "Wood Home",     icon: "🏡", from: 800,  per: "a night",      unitWord: ["home", "homes"],     color: "#b5652b" },
-    { id: "big",      name: "Big Home",      icon: "🏠", from: 1500, per: "a night",      unitWord: ["home", "homes"],     color: "#6a5a9e" },
-    { id: "day",      name: "Day Visit",     icon: "☀️", from: 100,  per: "per person",   unitWord: null,                  color: "#c48a12", dayVisit: true }
+    { id: "caravan",  name: "Caravan Stand", from: 350,  per: "a night",      unitWord: ["stand", "stands"],   color: "#2d6a8e" },
+    { id: "fishing",  name: "Fishing Cabin", from: 550,  per: "a night",      unitWord: ["cabin", "cabins"],   color: "#2f855a" },
+    { id: "wood",     name: "Wood Home",     from: 800,  per: "a night",      unitWord: ["home", "homes"],     color: "#b5652b" },
+    { id: "big",      name: "Big Home",      from: 1500, per: "a night",      unitWord: ["home", "homes"],     color: "#6a5a9e" },
+    { id: "day",      name: "Day Visit",     from: 100,  per: "per person",   unitWord: null,                  color: "#b07a0c", dayVisit: true }
 ];
 const MAX_NIGHTS = 120;
+
+// The photos in "The views", in this order. "big" = the large photo and "wide" = a wide one (on laptops). The files are in the photos folder.
+const PHOTOS = [
+    { src: "photos/willow-sunset.jpg",    caption: "Sunset under the willows", size: "big" },
+    { src: "photos/dam-from-above.jpg",   caption: "The dam from above", size: "wide" },
+    { src: "photos/storm-clouds.jpg",     caption: "Storm clouds over the water" },
+    { src: "photos/through-willows.jpg",  caption: "Looking out through the willows" },
+    { src: "photos/willows-lawn.jpg",     caption: "Willows along the water" },
+    { src: "photos/rods-on-the-bank.jpg", caption: "Rods out on the bank" },
+    { src: "photos/path-to-water.jpg",    caption: "The path down to the water" },
+    { src: "photos/willow-water.jpg",     caption: "Shade at the water's edge" }
+];
 // ================================================================
 
 const $ = id => document.getElementById(id);
@@ -293,6 +515,92 @@ const state = { step: 1, ...FRESH };
 
 // the phone number in "Good to know" (bank details warning) follows the setting above
 { const el = document.getElementById("bankSafePhone"); if (el && SETTINGS.whatsappNumber) el.textContent = SETTINGS.whatsappNumber; }
+
+// ---------- The little picture of each stay (drawn here, so nothing loads from other websites) ----------
+const svg = (w, body) => `<svg viewBox="0 0 ${w} 96" preserveAspectRatio="xMidYMid slice" focusable="false">${body}</svg>`;
+const sky = (id, top, bottom) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`;
+const ART = {
+    // morning: a caravan on its stand under a tree
+    caravan: u => svg(160, `<defs>${sky(u + "s", "#9dd5ec", "#e8f7f2")}</defs>
+        <rect width="160" height="96" fill="url(#${u}s)"/><circle cx="98" cy="19" r="10" fill="#fff6cf"/>
+        <path d="M0 55C40 50 96 54 160 51V66H0Z" fill="#79b5c5"/><path d="M0 63C50 59 110 62 160 58V96H0Z" fill="#8cbb70"/><path d="M0 77C56 72 104 75 160 71V96H0Z" fill="#76a85d"/>
+        <rect x="17" y="40" width="4" height="31" rx="1" fill="#5b4636"/><circle cx="19" cy="34" r="12" fill="#4f8b48"/><circle cx="10" cy="41" r="8" fill="#5d9b53"/><circle cx="28" cy="41" r="8" fill="#437a3e"/>
+        <ellipse cx="82" cy="79" rx="46" ry="4" fill="#3d6a31" opacity=".4"/>
+        <path d="M48 73H110Q115 73 115 67V47Q115 34 101 34H59Q42 34 42 51V67Q42 73 48 73Z" fill="#fbf8f1"/>
+        <path d="M42 66V67Q42 73 48 73H110Q115 73 115 67V66Z" fill="#ddd4c2"/><rect x="42" y="57" width="73" height="5" fill="#2d6a8e"/>
+        <rect x="50" y="41" width="25" height="12" rx="4" fill="#86c6dc"/><path d="M55 50l6-6M60 51l5-5" stroke="#fff" stroke-width="1.4" opacity=".7"/>
+        <rect x="89" y="41" width="15" height="28" rx="2" fill="#efe8d8" stroke="#cbbfa6"/><circle cx="101" cy="56" r="1.2" fill="#8a7a5c"/>
+        <path d="M115 67L132 71" stroke="#37474f" stroke-width="2.6" stroke-linecap="round"/><circle cx="132" cy="75" r="3" fill="#26323a"/>
+        <circle cx="66" cy="73" r="7.5" fill="#26323a"/><circle cx="66" cy="73" r="2.8" fill="#aab5bb"/>`),
+    // dawn: a cabin on stilts at the water, a rod out from the jetty
+    fishing: u => svg(160, `<defs>${sky(u + "s", "#f4bfa9", "#fde9da")}${sky(u + "w", "#7ab6c0", "#2c6f7e")}</defs>
+        <rect width="160" height="96" fill="url(#${u}s)"/><circle cx="124" cy="46" r="11" fill="#ffd79c"/>
+        <path d="M0 48C30 44 70 47 100 45C125 43 145 46 160 45V52H0Z" fill="#c99a9a" opacity=".8"/>
+        <rect y="50" width="160" height="46" fill="url(#${u}w)"/>
+        <g fill="#ffe0b5" opacity=".75"><rect x="112" y="54" width="24" height="1.8" rx=".9"/><rect x="116" y="59" width="16" height="1.6" rx=".8"/><rect x="120" y="64" width="8" height="1.4" rx=".7"/></g>
+        <rect x="34" y="58" width="52" height="16" fill="#1f4f5b" opacity=".25"/>
+        <g fill="#5a3b26"><rect x="36" y="55" width="3" height="27"/><rect x="51" y="55" width="3" height="27"/><rect x="67" y="55" width="3" height="27"/><rect x="82" y="55" width="3" height="27"/></g>
+        <rect x="30" y="53" width="62" height="4" fill="#7a5234"/><rect x="36" y="31" width="50" height="22" fill="#b5713f"/>
+        <path d="M36 37H86M36 43H86M36 49H86" stroke="#97592f" stroke-width="1"/>
+        <rect x="55" y="37" width="12" height="16" fill="#5e3820"/><rect x="40" y="37" width="10" height="8" fill="#ffe0a3"/><rect x="72" y="37" width="10" height="8" fill="#ffe0a3"/>
+        <path d="M29 33L61 11L93 33Z" fill="#2f855a"/><path d="M61 11L93 33H81Z" fill="#256b48"/>
+        <rect x="92" y="54" width="50" height="3" fill="#7a5234"/>
+        <g fill="#5a3b26"><rect x="104" y="57" width="2.5" height="13"/><rect x="122" y="57" width="2.5" height="13"/><rect x="139" y="57" width="2.5" height="13"/></g>
+        <path d="M128 54Q135 38 144 28" fill="none" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M144 28Q148 50 148 74" fill="none" stroke="#2a2a2a" stroke-width=".6" opacity=".55"/>
+        <ellipse cx="148" cy="76" rx="5" ry="1.2" fill="none" stroke="#cfe8ec" stroke-width=".8"/><circle cx="148" cy="75" r="2" fill="#e0582c"/>`),
+    // golden afternoon: a wood home with its windows lit
+    wood: u => svg(160, `<defs>${sky(u + "s", "#f9cd84", "#fff1d4")}</defs>
+        <rect width="160" height="96" fill="url(#${u}s)"/><circle cx="28" cy="25" r="11" fill="#fff3c4"/>
+        <path d="M0 54C40 46 90 50 160 46V64H0Z" fill="#d9b56f"/><path d="M0 62C50 58 110 61 160 58V96H0Z" fill="#93b26d"/><path d="M0 78C60 74 100 76 160 73V96H0Z" fill="#7da15b"/>
+        <rect x="139" y="40" width="4" height="34" fill="#5b4636"/><circle cx="141" cy="34" r="13" fill="#5b8f45"/><circle cx="133" cy="42" r="8" fill="#6aa052"/><circle cx="149" cy="43" r="8" fill="#4c7d3a"/>
+        <ellipse cx="80" cy="78" rx="50" ry="4" fill="#4c6e34" opacity=".4"/>
+        <rect x="40" y="40" width="80" height="36" fill="#c97c3f"/><path d="M40 46H120M40 52H120M40 58H120M40 64H120M40 70H120" stroke="#ab6431" stroke-width="1"/>
+        <rect x="104" y="20" width="7" height="14" fill="#5a301a"/>
+        <path d="M32 43L80 15L128 43Z" fill="#6b3a1f"/><path d="M80 15L128 43H116Z" fill="#552d17"/><path d="M32 43L80 15" stroke="#8d5330" stroke-width="2" stroke-linecap="round"/>
+        <rect x="73" y="54" width="14" height="22" fill="#6b3a1f"/><circle cx="84" cy="66" r="1" fill="#f0c98a"/>
+        <rect x="48" y="52" width="15" height="12" fill="#ffd66e"/><rect x="97" y="52" width="15" height="12" fill="#ffd66e"/>
+        <path d="M55.5 52V64M48 58H63M104.5 52V64M97 58H112" stroke="#6b3a1f" stroke-width="1.4"/>
+        <rect x="48" y="52" width="15" height="12" fill="none" stroke="#6b3a1f" stroke-width="1.4"/><rect x="97" y="52" width="15" height="12" fill="none" stroke="#6b3a1f" stroke-width="1.4"/>
+        <rect x="66" y="76" width="28" height="3" fill="#8a6a4a"/>`),
+    // dusk: a big park home with a stoep
+    big: u => svg(160, `<defs>${sky(u + "s", "#c4b3e6", "#f5effb")}</defs>
+        <rect width="160" height="96" fill="url(#${u}s)"/><circle cx="22" cy="16" r="1.2" fill="#fff"/><circle cx="140" cy="12" r="1" fill="#fff"/>
+        <path d="M0 52C40 46 100 50 160 45V64H0Z" fill="#ad9bcb"/><path d="M0 62C50 59 110 61 160 58V96H0Z" fill="#8db27a"/><path d="M0 80C60 76 100 78 160 75V96H0Z" fill="#77a064"/>
+        <ellipse cx="80" cy="79" rx="66" ry="4" fill="#4d6e40" opacity=".4"/>
+        <rect x="18" y="42" width="126" height="32" fill="#f5f4f8"/><rect x="18" y="42" width="44" height="32" fill="#e2ddec"/><rect x="18" y="70" width="126" height="5" fill="#cdc7da"/>
+        <rect x="34" y="50" width="12" height="20" fill="#6a5a9e"/>
+        <path d="M12 44H150L143 33H19Z" fill="#6a5a9e"/><rect x="12" y="44" width="138" height="2" fill="#54477f"/>
+        <path d="M20 46V74M60 46V74" stroke="#6a5a9e" stroke-width="2.4"/>
+        <path d="M20 62H60M26 62V74M33 62V74M40 62V74M47 62V74M54 62V74" stroke="#8b80b4" stroke-width="1.2"/>
+        <g fill="#ffd66e"><rect x="70" y="50" width="16" height="12"/><rect x="95" y="50" width="16" height="12"/><rect x="120" y="50" width="16" height="12"/></g>
+        <g fill="none" stroke="#6a5a9e" stroke-width="1.4"><rect x="70" y="50" width="16" height="12"/><rect x="95" y="50" width="16" height="12"/><rect x="120" y="50" width="16" height="12"/><path d="M78 50V62M103 50V62M128 50V62"/></g>
+        <circle cx="150" cy="74" r="6" fill="#5f8f4c"/><circle cx="9" cy="75" r="5" fill="#5f8f4c"/>`),
+    // midday: a camp chair, cooler box and a rod in its holder at the water's edge
+    day: u => svg(320, `<defs>${sky(u + "s", "#8ed3ee", "#e2f5fb")}${sky(u + "w", "#5ab4c7", "#2c8aa0")}</defs>
+        <rect width="320" height="96" fill="url(#${u}s)"/>
+        <g stroke="#ffd24a" stroke-width="2" stroke-linecap="round"><path d="M250 5V1M250 43v4M231 24h-4M269 24h4M236.6 10.6l-3-3M263.4 10.6l3-3M236.6 37.4l-3 3M263.4 37.4l3 3"/></g>
+        <circle cx="250" cy="24" r="13" fill="#ffd24a"/>
+        <g fill="#fff" opacity=".9"><ellipse cx="90" cy="22" rx="20" ry="6"/><ellipse cx="102" cy="18" rx="12" ry="7"/><ellipse cx="200" cy="30" rx="14" ry="4"/></g>
+        <path d="M0 46C40 42 80 44 120 41C160 38 200 44 240 42C270 40 300 43 320 42V50H0Z" fill="#7fae95"/>
+        <rect y="48" width="320" height="48" fill="url(#${u}w)"/>
+        <g stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M190 60h14M250 70h18M232 86h12M290 62h10"/></g>
+        <path d="M0 66C50 62 110 68 176 82L186 96H0Z" fill="#ecd9a6"/><path d="M0 66C50 62 110 68 176 82" fill="none" stroke="#f7ecd0" stroke-width="2"/>
+        <path d="M66 77L90 91M90 77L66 91" stroke="#4a4a4a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M60 52H78L82 75H64Z" fill="#c48a12"/><path d="M64 74H92L94 79H66Z" fill="#9c6c0c"/>
+        <rect x="102" y="74" width="24" height="15" rx="2" fill="#e0582c"/><rect x="101" y="71" width="26" height="5" rx="1.5" fill="#f7f3ea"/>
+        <path d="M109 71v-3h10v3" fill="none" stroke="#4a4a4a" stroke-width="1.4"/>
+        <path d="M142 70V92" stroke="#5a5a5a" stroke-width="2"/><path d="M136 90L198 30" stroke="#2a2a2a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M198 30Q212 44 218 70" fill="none" stroke="#2a2a2a" stroke-width=".6" opacity=".55"/>
+        <ellipse cx="218" cy="73" rx="6" ry="1.4" fill="none" stroke="#d6f0f5" stroke-width=".9"/><circle cx="218" cy="72" r="2.4" fill="#e0582c"/>`),
+    // any new stay: the dam at sunset
+    other: u => svg(160, `<defs>${sky(u + "s", "#f4c3a8", "#fdeee2")}</defs>
+        <rect width="160" height="96" fill="url(#${u}s)"/><circle cx="80" cy="54" r="14" fill="#ffd79c"/>
+        <path d="M0 52C40 48 120 50 160 48V60H0Z" fill="#c99a9a"/><rect y="56" width="160" height="40" fill="#3f8a99"/>
+        <g fill="#ffe0b5" opacity=".7"><rect x="66" y="62" width="28" height="2" rx="1"/><rect x="71" y="68" width="18" height="1.8" rx=".9"/></g>`)
+};
+function art(id, prefix) { return (ART[id] || ART.other)(`${prefix}_${id}_`); }
+function priceText(s) { return `from R ${s.from.toLocaleString("en-ZA")} ${s.per}`; }
 
 // ---------- WhatsApp number ----------
 // "082 123 4567" -> "27821234567"; "+27 82..." -> "2782..."; anything else: digits only
@@ -321,12 +629,12 @@ function renderTypes() {
     const box = $("types");
     STAYS.forEach(s => {
         const label = document.createElement("label");
-        label.className = "type";
+        label.className = s.dayVisit ? "type wide" : "type";
         label.style.setProperty("--accent", s.color);
         label.innerHTML = `<input type="radio" name="stay" value="${s.id}">
-            <span class="icon" aria-hidden="true">${s.icon}</span>
-            <span><span class="name"></span>${SETTINGS.showPrices ? `<br><span class="price">from R ${s.from.toLocaleString("en-ZA")} ${s.per}</span>` : ""}</span>
-            <span class="tick" aria-hidden="true"></span>`;
+            <span class="art" aria-hidden="true">${art(s.id, "c")}</span>
+            <span class="txt"><span class="name"></span>${SETTINGS.showPrices ? `<span class="price">from <b>R ${s.from.toLocaleString("en-ZA")}</b> <span class="per">${s.per}</span></span>` : ""}</span>
+            <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
         label.querySelector(".name").textContent = s.name;
         const input = label.querySelector("input");
         input.addEventListener("change", () => { state.stay = s.id; markChosen(); prepareDates(); renderSteppers(); go(2); });
@@ -337,6 +645,15 @@ function renderTypes() {
     $("priceNote").hidden = !SETTINGS.showPrices;
 }
 function markChosen() { document.querySelectorAll(".type").forEach(l => l.classList.toggle("on", l.querySelector("input").checked)); }
+
+// The stay you picked, shown above steps 2 to 5 with a "Change" button
+function renderChosen() {
+    const s = stay(), box = $("chosen");
+    box.querySelector(".thumb").innerHTML = art(s.id, "k");
+    box.querySelector(".what b").textContent = s.name;
+    box.querySelector(".what span").textContent = SETTINGS.showPrices ? priceText(s) : "";
+}
+$("changeStay").addEventListener("click", () => go(1));
 
 // ---------- Step 2 ----------
 function prepareDates() {
@@ -402,7 +719,6 @@ function renderSteppers() {
                 <output aria-live="polite"></output>
                 <button type="button" data-d="1" aria-label="One more">+</button>
             </div>`;
-        row.querySelector(".label").innerHTML = "";
         row.querySelector(".label").append(r.label);
         if (r.note) { const n = document.createElement("span"); n.className = "note"; n.textContent = " " + r.note; row.querySelector(".label").append(n); }
         const out = row.querySelector("output"), [minus, plus] = row.querySelectorAll("button");
@@ -464,6 +780,8 @@ function renderSummary() {
     $("afterText").textContent = state.kind === "quote"
         ? (s.dayVisit ? "We'll reply with the price for your visit." : "We'll reply with the price for your dates.")
         : "We'll check if there's space and reply with the price and how to confirm.";
+    $("ticketArt").innerHTML = art(s.id, "t");
+    $("ticketTitle").textContent = requestTitle();
     if (s.dayVisit) rows.push(["Date", nice(state.visit)]);
     else {
         rows.push(["Arrive", nice(state.arrive)]);
@@ -517,17 +835,81 @@ function go(n, first) {
     state.step = n;
     document.querySelectorAll(".step").forEach(s => s.hidden = Number(s.dataset.step) !== n);
     document.querySelectorAll("#progress li").forEach((li, i) => { li.className = i + 1 < n ? "done" : i + 1 === n ? "now" : ""; if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    $("chosen").hidden = n === 1 || !stay();
+    if (n > 1 && stay()) renderChosen();
     if (n === 5) renderSummary();
     const h = document.querySelector(`.step[data-step="${n}"] h2`);
     if (first) return;   // on opening the page, leave the focus and scroll alone
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // bring the top of the booking card into view (past the picture), unless it is already showing
+    const top = $("booking").getBoundingClientRect().top + window.scrollY - 12;
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top: Math.max(0, top), behavior: calm ? "auto" : "smooth" });
 }
 document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => go(Math.max(1, state.step - 1))));
 document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => go(state.step + 1)));
 
+// ---------- The top photo: if it can't load, show the drawing instead ----------
+{
+    const hero = document.querySelector(".hero"), img = $("heroPhoto");
+    const useDrawing = () => { hero.classList.remove("has-photo"); if (img) img.remove(); };
+    if (img) { img.addEventListener("error", useDrawing); if (img.complete && !img.naturalWidth) useDrawing(); }
+}
+
+// ---------- The views: photos, swiped one at a time on a phone ----------
+function renderViews() {
+    const track = $("viewsTrack");
+    PHOTOS.forEach(p => {
+        const fig = document.createElement("figure");
+        fig.className = "shot" + (p.size === "big" ? " big" : p.size === "wide" ? " wide" : "");
+        const img = document.createElement("img");
+        img.loading = "lazy"; img.decoding = "async"; img.alt = p.caption || "Photo of the camp"; img.src = p.src;
+        img.addEventListener("error", () => { fig.remove(); paintViews(); });   // a missing photo simply drops out
+        fig.appendChild(img);
+        if (p.caption) { const c = document.createElement("figcaption"); c.textContent = p.caption; fig.appendChild(c); }
+        track.appendChild(fig);
+    });
+    document.querySelector(".views").hidden = !PHOTOS.length;
+}
+const CALM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function slideIndex() {
+    const track = $("viewsTrack"), kids = [...track.children];
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = 0, bestGap = Infinity;
+    kids.forEach((s, i) => { const gap = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (gap < bestGap) { bestGap = gap; best = i; } });
+    return best;
+}
+function showSlide(i) {
+    const track = $("viewsTrack"), kids = [...track.children], s = kids[Math.max(0, Math.min(kids.length - 1, i))];
+    if (s) track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: CALM ? "auto" : "smooth" });
+}
+function paintViews() {
+    const n = $("viewsTrack").children.length, i = slideIndex();
+    $("viewsCount").textContent = n ? `${i + 1} / ${n}` : "";
+    $("viewsPrev").disabled = i <= 0;
+    $("viewsNext").disabled = i >= n - 1;
+}
+$("viewsPrev").addEventListener("click", () => showSlide(slideIndex() - 1));
+$("viewsNext").addEventListener("click", () => showSlide(slideIndex() + 1));
+$("viewsTrack").addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); showSlide(slideIndex() - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); showSlide(slideIndex() + 1); }
+});
+{ let wait; $("viewsTrack").addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(paintViews, 80); }, { passive: true }); }
+
+// ---------- Contact details in the footer follow the settings above ----------
+{
+    const phone = String(SETTINGS.whatsappNumber || "").trim(), num = waNumber(), mail = campEmail();
+    if (phone) { $("footPhone").textContent = phone; $("footPhone").href = num ? `tel:+${num}` : "#"; } else $("footPhoneBox").hidden = true;
+    if (mail) { $("footMail").textContent = mail; $("footMail").href = `mailto:${mail}`; } else $("footMailBox").hidden = true;
+    const map = /^https:\/\//.test(String(SETTINGS.mapsLink || "")) ? SETTINGS.mapsLink : "";
+    if (map) { $("heroMap").href = map; $("footMap").href = map; } else { $("heroMap").hidden = true; $("footMapBox").hidden = true; }
+}
+
 $("setupNote").hidden = !!waNumber();
 renderTypes();
+renderViews();
+paintViews();
 go(1, true);
 </script>
 </body>
