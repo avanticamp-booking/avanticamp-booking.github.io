@@ -757,12 +757,10 @@ function closingLine() {
     return stay().dayVisit ? "Please let me know if that day is fine. Thank you!" : "Please let me know if you have space. Thank you!";
 }
 function buildMessage() {
-    const s = stay(), L = [];
+    const s = stay(), L = ["Hi Avanti Camp Site!", `*${requestTitle()}*`, ""];   // a friendly hello, then what the guest asks for
     if (s.dayVisit) {
-        L.push(`*${requestTitle()} - Avanti Camp Site*`, "");
         L.push(`*Date:* ${nice(state.visit)}`);
     } else {
-        L.push(`*${requestTitle()} - Avanti Camp Site*`, "");
         L.push(`*Stay:* ${stayLine()}`);
         L.push(`*Arrive:* ${nice(state.arrive)}`);
         L.push(`*Leave:* ${nice(state.leave)} (${plural(nightsBetween(state.arrive, state.leave), "night", "nights")})`);
