@@ -1084,7 +1084,13 @@ function mapLink() { return /^https:\/\//.test(String(SETTINGS.mapsLink || "")) 
     const phone = String(SETTINGS.whatsappNumber || "").trim(), num = waNumber(), mail = campEmail(), map = mapLink();
     if (phone) { $("footPhone").textContent = phone; $("footPhone").href = num ? `tel:+${num}` : "#"; } else $("footPhoneBox").hidden = true;
     if (num) $("waChat").href = `https://wa.me/${num}`; else $("waChat").hidden = true;
-    if (mail) { $("footMail").textContent = mail; $("footMail").href = `mailto:${mail}`; } else $("footMailBox").hidden = true;
+    if (mail) {
+        // Same as the booking email button: a phone opens its own email app, a laptop or PC opens Gmail in the browser
+        const fm = $("footMail"), su = encodeURIComponent("Question for Avanti Camp Site");
+        fm.textContent = mail;
+        if (onPhone()) fm.href = `mailto:${mail}?subject=${su}`;
+        else { fm.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(mail)}&su=${su}`; fm.target = "_blank"; fm.rel = "noopener"; }
+    } else $("footMailBox").hidden = true;
     if (map) { $("heroMap").href = map; $("footMap").href = map; $("bottomMap").href = map; }
     else { $("heroMap").hidden = true; $("footMapBox").hidden = true; $("bottomMap").removeAttribute("href"); }
     const fb = /^https:\/\//.test(String(SETTINGS.facebookLink || "")) ? SETTINGS.facebookLink : "";
