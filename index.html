@@ -902,7 +902,7 @@ function renderSummary() {
     else { btn.href = "#"; btn.setAttribute("aria-disabled", "true"); }
     const mail = campEmail(), mb = $("mailBtn");
     mb.hidden = !mail;
-    $("mailMore").hidden = true;
+    $("mailMore").hidden = !mail || onPhone();   // on a laptop or PC the "Not using Gmail?" line shows from the start; a phone shows it after the email button
     if (mail) {
         const su = encodeURIComponent(emailSubject()), body = encodeURIComponent(buildMessage().replace(/\*/g, ""));
         if (onPhone()) {   // a phone always has an email app: open it
@@ -944,7 +944,8 @@ $("copyBtn").addEventListener("click", async () => {
 function onPhone() {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 }
-// After the email button, a small line offers to copy the message, for anyone who doesn't use Gmail or whose email app didn't open
+// The small "Not using Gmail? Copy the message" line: on a laptop or PC it is there from the start (the button opens Gmail);
+// on a phone it appears after the email button, in case the email app didn't open
 $("mailBtn").addEventListener("click", () => { setTimeout(() => { $("mailMore").hidden = false; }, 300); });
 $("mailCopy").addEventListener("click", async () => {
     const mail = campEmail(), ok = await copyText(buildMessage().replace(/\*/g, ""));
