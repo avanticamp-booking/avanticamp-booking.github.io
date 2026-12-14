@@ -181,6 +181,9 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--g
 .btn.send[aria-disabled=true] { background: #8d9a95; color: #eef2f0; pointer-events: none; }
 .btn.mail { display: flex; width: 100%; margin-top: 10px; background: transparent; color: #fff; border: 2px solid rgba(255, 255, 255, 0.55); font-size: 16px; }
 .btn.mail:hover { background: rgba(255, 255, 255, 0.08); }
+.mail-or { margin: 8px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.85); text-align: center; overflow-wrap: anywhere; }
+.mail-or .linkish { padding: 4px 2px; font-size: 14px; }
+.mail-or b { color: #fff; }
 .btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* Step 5: the request as a ticket */
@@ -449,7 +452,9 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--g
                     <dl class="summary" id="summary"></dl>
                 </div>
                 <a class="btn send" id="sendBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.6 0 2.3 1.1 4.3 2.9 5.7l-.8 3.7 4.1-2.1c.7.2 1.5.3 2.3.3 4.7 0 8.5-3.4 8.5-7.6S16.7 3.5 12 3.5z" fill="currentColor"/></svg>Send on WhatsApp</a>
+                <!-- One email button: a phone opens its own email app; a laptop or PC opens Gmail in the browser (many computers have no email program set up) -->
                 <a class="btn mail" id="mailBtn" href="#" hidden>Prefer email? Send by email</a>
+                <p class="mail-or" id="mailMore" hidden>Not using Gmail? <button class="linkish" type="button" id="mailCopy">Copy the message</button> and email it to <b id="mailTo"></b></p>
                 <p class="after" id="afterText">We'll check if there's space and reply with the price and how to confirm.</p>
                 <div class="center"><button class="linkish" type="button" id="copyBtn">WhatsApp didn't open? Copy the message instead</button></div>
                 <p class="copied" id="copied" aria-live="polite"></p>
@@ -897,7 +902,18 @@ function renderSummary() {
     else { btn.href = "#"; btn.setAttribute("aria-disabled", "true"); }
     const mail = campEmail(), mb = $("mailBtn");
     mb.hidden = !mail;
-    if (mail) mb.href = `mailto:${mail}?subject=${encodeURIComponent(emailSubject())}&body=${encodeURIComponent(buildMessage().replace(/\*/g, ""))}`;
+    $("mailMore").hidden = true;
+    if (mail) {
+        const su = encodeURIComponent(emailSubject()), body = encodeURIComponent(buildMessage().replace(/\*/g, ""));
+        if (onPhone()) {   // a phone always has an email app: open it
+            mb.href = `mailto:${mail}?subject=${su}&body=${body}`;
+            mb.removeAttribute("target"); mb.removeAttribute("rel");
+        } else {           // a laptop or PC: Gmail in a new browser tab, with everything filled in
+            mb.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(mail)}&su=${su}&body=${body}`;
+            mb.target = "_blank"; mb.rel = "noopener";
+        }
+        $("mailTo").textContent = mail;
+    }
     $("copied").textContent = "";
 }
 
@@ -909,16 +925,32 @@ function emailSubject() {
     return s.dayVisit ? `${requestTitle()} - ${nice(state.visit)} - ${state.name}` : `${requestTitle()} - ${stayLine()} - ${nice(state.arrive)} - ${state.name}`;
 }
 
-$("copyBtn").addEventListener("click", async () => {
-    const text = buildMessage(), num = waNumber();
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+// Copies text; true when it worked (older phones get the hidden-textbox way)
+async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+        let ok = false;
         const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
         document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+        return ok;
     }
+}
+$("copyBtn").addEventListener("click", async () => {
+    const num = waNumber(), ok = await copyText(buildMessage());
     $("copied").textContent = ok
         ? `Copied. Paste it in a WhatsApp message to ${num ? "+" + num : "the camp"} and press send.`
         : "Could not copy on this phone. Please type your request in WhatsApp instead.";
+});
+// Phones and tablets open their own email app; computers open Gmail in the browser
+function onPhone() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+}
+// After the email button, a small line offers to copy the message, for anyone who doesn't use Gmail or whose email app didn't open
+$("mailBtn").addEventListener("click", () => { setTimeout(() => { $("mailMore").hidden = false; }, 300); });
+$("mailCopy").addEventListener("click", async () => {
+    const mail = campEmail(), ok = await copyText(buildMessage().replace(/\*/g, ""));
+    $("copied").textContent = ok
+        ? `Copied. Paste it in a new email to ${mail} and press send.`
+        : `Could not copy here. Please email your request to ${mail}.`;
 });
 
 $("startOver").addEventListener("click", () => {
