@@ -452,11 +452,11 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--g
                     <dl class="summary" id="summary"></dl>
                 </div>
                 <a class="btn send" id="sendBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.6 0 2.3 1.1 4.3 2.9 5.7l-.8 3.7 4.1-2.1c.7.2 1.5.3 2.3.3 4.7 0 8.5-3.4 8.5-7.6S16.7 3.5 12 3.5z" fill="currentColor"/></svg>Send on WhatsApp</a>
+                <p class="mail-or" id="waMore">WhatsApp didn't open? <button class="linkish" type="button" id="copyBtn">Copy the message</button> and send it to <b id="waTo"></b></p>
                 <!-- One email button: a phone opens its own email app; a laptop or PC opens Gmail in the browser (many computers have no email program set up) -->
                 <a class="btn mail" id="mailBtn" href="#" hidden>Prefer email? Send by email</a>
                 <p class="mail-or" id="mailMore" hidden>Not using Gmail? <button class="linkish" type="button" id="mailCopy">Copy the message</button> and email it to <b id="mailTo"></b></p>
                 <p class="after" id="afterText">We'll check if there's space and reply with the price and how to confirm.</p>
-                <div class="center"><button class="linkish" type="button" id="copyBtn">WhatsApp didn't open? Copy the message instead</button></div>
                 <p class="copied" id="copied" aria-live="polite"></p>
                 <div class="nav"><button class="btn back" type="button" data-back>Back</button><button class="btn back grow" type="button" id="startOver">New request</button></div>
             </section>
@@ -900,6 +900,8 @@ function renderSummary() {
     const num = waNumber(), btn = $("sendBtn");
     if (num) { btn.href = `https://wa.me/${num}?text=${encodeURIComponent(buildMessage())}`; btn.removeAttribute("aria-disabled"); }
     else { btn.href = "#"; btn.setAttribute("aria-disabled", "true"); }
+    $("waTo").textContent = String(SETTINGS.whatsappNumber || "").trim().replace(/ /g, " ");   // the number as you write it, e.g. 082 465 1623, kept on one line
+    $("waMore").hidden = !num;
     const mail = campEmail(), mb = $("mailBtn");
     mb.hidden = !mail;
     $("mailMore").hidden = !mail || onPhone();   // on a laptop or PC the "Not using Gmail?" line shows from the start; a phone shows it after the email button
@@ -935,9 +937,9 @@ async function copyText(text) {
     }
 }
 $("copyBtn").addEventListener("click", async () => {
-    const num = waNumber(), ok = await copyText(buildMessage());
+    const shown = String(SETTINGS.whatsappNumber || "").trim().replace(/ /g, " "), ok = await copyText(buildMessage());
     $("copied").textContent = ok
-        ? `Copied. Paste it in a WhatsApp message to ${num ? "+" + num : "the camp"} and press send.`
+        ? `Copied. Paste it in a WhatsApp message to ${shown || "the camp"} and press send.`
         : "Could not copy on this phone. Please type your request in WhatsApp instead.";
 });
 // Phones and tablets open their own email app; computers open Gmail in the browser
